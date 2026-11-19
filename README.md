@@ -1,5 +1,11 @@
 # dsh-custom-css
 
+> **状态**：活跃 · 量产期 · v0.13.0（预览块 v4）
+> **最后可见更新**：2026-11-18
+> **一句话**：DSH Web GUI 的自定义 CSS 编辑器 + 不用写 CSS 的壁纸面板，样式表是宿主磁盘上的 `.css` 文件，写完即生效。
+> **下次先动**：把 `audit-docs` 也登记成断言（它内部 `git ls-files`）；README「真机验证」档位从 DSH 0.2.0-rc.2 推进到 0.2.2-alpha.2；预览块待拍板项见 [docs/preview-v4.md](./docs/preview-v4.md) §15。
+> **入口**：`node tests/loader-smoke.cjs`（离线冒烟）· `node dev/instance.mjs up --port 3081`（开发实例）· `node tests/visual-probe.mjs --open-settings --shot`（无头 Edge 量测）
+
 <!-- Hero：徽章与色彩取自图标渐变的四个停靠点（绿 #257b56 / 青 #257083 / 蓝 #3156af / 紫 #6048bb）。
      图标走 jsDelivr 镜像而不是仓库内相对路径 —— 本机网络把 raw.githubusercontent.com
      解析到非公网地址，而 GitHub 渲染仓库内图片用的正是该域名，相对路径的图在本地打不开；
