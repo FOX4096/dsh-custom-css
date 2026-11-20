@@ -40,6 +40,12 @@ jobs:
       - name: 浏览器半冒烟测试（含校验器回归）
         run: node tests/loader-smoke.cjs
 
+      # 探针的判定口径（什么时候该判「回归」、什么时候只算「环境」）以前只在本地
+      # `npm test` 里跑，CI 只单跑 loader/host 两条，于是这条纯逻辑测试在每次 push 上
+      # 都是缺席的 —— 它一红，说明「面板没打开」会被误判成回归或反之。
+      - name: 探针判定口径
+        run: node tests/probe-strict-smoke.mjs
+
       # 巡检脚本本身只报告、不改退出码（本地跑一次不该让 shell 红），所以门禁靠 --enforce。
       # 「一个只打印的输出在流水线里等于不存在」—— 这一条是给它加开关的理由。
       - name: 令牌与可访问名巡检
