@@ -171,8 +171,8 @@
 | **重置钮** | `.dshCc_hlToggle` | 就是「撤销」：删掉覆盖，回到来源值（与接管同一个类） | 已实现 |
 | **令牌搜索框** | `.dshUi_field` + `.dshCc_tokenSearch` | 按名字 / 值 / 来源过滤（**共享字段组件**，本地类只管布局） | 已实现 |
 | **令牌列表** | `.dshCc_tokenList` | 限高 260px 自己滚的那一列 | 已实现 |
-| **材质区** | `.dshCc_materialTokens` | 置顶那一块：`--dsh-material-*`（云母 / 亚克力 / 毛玻璃） | 规划中 |
-| **材质令牌** | `--dsh-material-{acrylic,frost,mica}-{bg,blur,saturate,border,grain}` | 预设引用的材质参数 | 规划中 |
+| **材质区** | `.dshCc_tokenSection`（`materialHead`） | 置顶那一块的分区标题「材质参数（插件默认）」：`--dsh-material-*`（云母 / 亚克力 / 毛玻璃） | 已实现（0.6.1） |
+| **材质令牌** | `--dsh-material-{acrylic,frost,mica}-{bg,blur,saturate,border,grain}` | 预设引用的材质参数；默认值由插件注入（`applyMaterialTokens`），接管后覆盖 | 已实现（0.6.1） |
 
 > **接管 = 一份插件自己的 `tokens.css`**，注入在**用户 `custom.css` 之前**、在 DSH 与其它扩展之后：
 > 覆盖它们，但用户自己的表仍然最后、仍然赢。写盘顺序见 [令牌管理](./token-manager.md)。
@@ -237,11 +237,11 @@
 | **修改后面板** | `.dshCc_previewAfter`（带 `data-dshcc-owned`） | 一直有：现在的文本；同上，不参与匹配 | 已实现 |
 | ~~卡片导航~~ | — | 已去掉：命中切换改由「命中菜单」承担 | 已移除（v4） |
 | ~~样本卡片~~ | — | 同上，已移除（v4） | 已移除（v4） |
-| **样本** | `.dshCc_sample` | 克隆元素 + **冻结的计算样式**（内联），一个面板里一个 | 规划中 |
+| **样本** | `.dshCc_sample` | 克隆元素 + **冻结的计算样式**（内联），一个面板里一个（`buildSample`） | 已实现 |
 | **伪元素样本** | `.dshCc_samplePseudo` | `::before` / `::after` 合成出来的那个 span（近似，见 [预览块](./preview.md)） | 已实现 |
 | **演示中标记** | `.dshUi_status[data-state=warn]`（`ui.status`） | 强制态生效时那一行警告色小字 | 已实现 |
 | **视口标签** | — | 面板左上角小字：`当前` / `修改后` | 已实现 |
-| **尺寸读数** | — | 面板角上的 `320×180` | 规划中 |
+| **尺寸读数** | — | 面板角上的 `320×180` | 未实现（v4 未纳入；命中菜单只报 `div · 2/5`，不报尺寸） |
 | **冻结口径说明** | `.dshUi_hint`（在 `.dshCc_previewFoot` 里） | 底部那行小字：样本冻结了什么、没冻结什么 | 已实现 |
 | **合成样本** | `.dshCc_sampleSynthetic` | 命中 0 个时用规则自己的声明拼的方框，标注「不是页面上的元素」 | 已实现 |
 | ~~状态芯片组~~ | — | 芯片直接排在工具条里（对比 / 全屏时隐藏） | 已移除（v4） |

@@ -2,14 +2,14 @@
 
 [← 返回 README](../README.md) · [文档索引](./index.md)
 
-本仓库的测试分四类：**两套冒烟测试**（`npm test`）、**样式审计**（`npm run audit`）、
+本仓库的测试分四类：**三套冒烟测试**（`npm test`）、**样式审计**（`npm run audit`）、
 **兼容断言**（`npm run compat`）、**探针**（`npm run probe`，只量不断言）。
 
 插件**没有构建步骤、也没有运行时依赖**，所以 CI 里不装任何东西。
 
 ---
 
-## `npm test` — 两套冒烟测试
+## `npm test` — 三套冒烟测试
 
 ### `tests/loader-smoke.cjs`
 
@@ -38,6 +38,13 @@
 - 请求体上限、`/open` 的启动器注入、列表上限不会吞掉当前文件
 - 无围栏时的 **fail-closed**（读写都被围栏拦住）
 
+### `tests/probe-strict-smoke.mjs`
+
+探针的**判定口径**（纯逻辑，不启浏览器）：给定测量结果，什么时候判「回归」（`exit 1`）、
+什么时候只算「环境」（`exit 2`）。守的是 `visual-probe.mjs` 的 `--strict` 档 ——
+找不到元素 / 面积 0 / 溢出 / 滚动容器豁免 / 单轴豁免 / 多选择器，各自的判据都在这里。
+若它错了，CI 会把「面板没打开」误报成回归，或把真回归当环境放过。
+
 ## `npm run audit` — 样式审计
 
 守着那些**看不出来**的错：
@@ -48,7 +55,9 @@
 | 字体 | 同上，字号 / 行高必须在阶梯上 |
 | 可访问名 | 名字只来自 `title` 的控件会被点名（`--enforce` 时退出码 1，CI 用它当门禁） |
 | **组件库** | 组件库之外不许手写 `dshUi_*` 类名 —— 否则新功能会绕过 `ui.*` 的状态（busy/invalid/disabled） |
+| **预览块控件** | 预览块里的控件必须来自 `ui.*`（不许 `createElement('button')`），且 `ui.segments` / `ui.choice` / `ui.button` 都要用到 |
 | 文档 | 链接与锚点可解析、没有孤儿文档、不许把 DSH 版本范围抄进 `docs/` |
+| **公共层漂移** | `shared/base.css` 与 `lib/client.js` 里的 `SHARED_BASE_CSS` 块必须逐字一致（`node shared/sync.mjs --check`） |
 | **示例皮肤** | 见下 |
 
 ### 示例皮肤审计（`tests/audit-skin.mjs`）
@@ -133,11 +142,12 @@ node tests/visual-probe.mjs --open-settings --click ".dshCc_highlight span[data-
 
 ---
 
-## CI：三个工作流
+## CI：四个工作流
 
 | 工作流 | 触发 | 做什么 |
 | --- | --- | --- |
 | [`ci.yml`](../.github/workflows/ci.yml) | 每个 push / PR | Node 20 / 22 两档：语法自检、两套冒烟测试、令牌 / 圆角 / 字体 / 可访问名巡检、跨版本兼容断言 |
+| [`visual.yml`](../.github/workflows/visual.yml) | 每 6 小时 + 手动 | 起开发实例（3081 档 → 3181）跑 `visual-probe.mjs --strict`：设置行、预览块、拾取三处的几何与截图；**它是唯一碰真实浏览器的门禁** |
 | [`publish.yml`](../.github/workflows/publish.yml) | 推 `v*` tag | 跑测试 → **OIDC 受信发布**（带 provenance 签名，不需要任何长期令牌）→ 自动建 GitHub Release |
 | [`compat-watch.yml`](../.github/workflows/compat-watch.yml) | 每 6 小时 + 手动 | DSH 换代检查：发现新版本 → 断言 → 通过则提交文档更新，**并补跑一次 `visual.yml`**（换代那一刻最容易出事，契约检查证明不了「界面还能用」） |
 

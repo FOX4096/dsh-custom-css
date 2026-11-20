@@ -33,7 +33,7 @@
 - `lib/index.js`：host 侧（文件 API、设置 schema、注入）。
 - `lib/client.js`：全部界面（约 1.25 万行，浏览器侧，**没有构建**，`ROW_CSS` 是拼起来的样式数组）。
 - `shared/`：随包发布的样式基座，`shared/sync.mjs --check` 会核对源块与产物是否一致。
-- `tests/`：三套冒烟 + 七个审计 + `visual-probe.mjs`（CDP 真机探针）。
+- `tests/`：三套冒烟 + 八个审计 + `visual-probe.mjs`（CDP 真机探针）。
 - `dev/`：开发实例（独立 `DSH_HOME`）、`dsh-alpha`（alpha 版 DSH 的依赖树）。
 
 界面文案一律走 `t(key)`（zh + en 两份词典，少一份 `i18n verified` 会红）；内容（属性字典）走

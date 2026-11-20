@@ -59,12 +59,12 @@
 | 命令 | 做什么 |
 | --- | --- |
 | `node --check lib/client.js` | 语法自检（**不要**当 ESM 引入） |
-| `npm test` | 两套冒烟测试，见 [测试](./testing.md) |
+| `npm test` | 三套冒烟测试（loader / host / 探针判定），见 [测试](./testing.md) |
 | `npm run compat` | 跨版本兼容断言（需要网络） |
 | `npm run compat:check` | DSH 换代检查，只报告不写文件 |
 | `npm run compat:update` | 同上，并把结果写回 `compat.json` / README / 社交卡 |
-| `npm run audit` | 三个样式审计：圆角 / 字体 / 可访问名 |
-| `npm run audit:duplication` | 重复率巡检 |
+| `npm run audit` | 门禁集合（逐条跑 `node tests/audit-*.mjs`）：公共层漂移 / 圆角 / 字体 / 可访问名 / 组件库 / 预览块控件 / 文档 / 皮肤 |
+| `npm run audit:duplication` | **只读报告**：把样式表拆成规则、找「声明块几乎一样」的组；**不判红，不进 `npm run audit`、也不进 CI** —— 需要时手动跑，按输出决定要不要合并规则 |
 | `npm run dev` · `dev:down` · `dev:status` · `dev:dump` | 开发实例（端口 3081） |
 | `npm run probe` | 无头 Edge + CDP 的量测探针 |
 | `npm run ego` | 取件窗口：让 ego 浏览器带令牌进开发实例，令牌不落痕 |
@@ -107,7 +107,7 @@ npm run probe -- --open-settings --sel .dshCc_row --shot
 
 ## 提交前
 
-1. `npm test` —— 两套冒烟测试
+1. `npm test` —— 三套冒烟测试
 2. `npm run audit` —— 样式审计（圆角 / 字体 / 可访问名）
 3. 若改的是界面：`npm run probe` 量一遍，别只靠看
 4. 若改了 host 半：**重启 dsh** 再验证
@@ -120,7 +120,7 @@ npm run probe -- --open-settings --sel .dshCc_row --shot
 
 ## 相关
 
-- [测试](./testing.md) —— 两套冒烟测试、四个审计、CI 三个工作流
+- [测试](./testing.md) —— 三套冒烟测试、八个审计、CI 四个工作流
 - [仓库结构](./repo-map.md) —— 每个目录是干什么的
 - [已知坑](./known-issues.md) —— 尤其是 host 半不热更新那两条
 
