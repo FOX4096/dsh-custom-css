@@ -3,7 +3,7 @@
 > **状态**：活跃 · 量产期 · v0.13.0（预览块 v4）
 > **最后可见更新**：2026-11-18
 > **一句话**：DSH Web GUI 的自定义 CSS 编辑器 + 不用写 CSS 的壁纸面板，样式表是宿主磁盘上的 `.css` 文件，写完即生效。
-> **下次先动**：把 `audit-docs` 也登记成断言（它内部 `git ls-files`）；README「真机验证」档位从 DSH 0.2.0-rc.2 推进到 0.2.2-alpha.2；预览块待拍板项见 [docs/preview-v4.md](./docs/preview-v4.md) §15。
+> **下次先动**：README「真机验证」档位只到 DSH 0.2.0-rc.2，而本机现在跑的是 0.2.2-rc.5 —— 补一次逐项真机验收；预览块待拍板项见 [docs/preview-v4.md](./docs/preview-v4.md) §15。
 > **入口**：`node tests/loader-smoke.cjs`（离线冒烟）· `node dev/instance.mjs up --port 3081`（开发实例）· `node tests/visual-probe.mjs --open-settings --shot`（无头 Edge 量测）
 
 <!-- Hero：徽章与色彩取自图标渐变的四个停靠点（绿 #257b56 / 青 #257083 / 蓝 #3156af / 紫 #6048bb）。
@@ -46,6 +46,11 @@ DSH Web GUI 扩展：在 **设置 → 通用** 的「外观」下方增加一行
 - 兼容：DSH `0.1.2-rc.1` ~ `0.2.0-rc.2` 已真机验证；接口契约断言覆盖 `0.0.1-rc.1` ~ `0.2.3-alpha.3`（共 49 个版本）；`npm run compat` 可复跑（见「兼容性」）
 - 许可：MIT
 - 形态：DSH profile 插件（host 半 + 浏览器半），无构建步骤，`lib/*.js` 即产物
+
+> **版本时效说明（2026-11-27）**：下面「兼容性」里的**真机验证**行只到 DSH `0.2.0-rc.2`；
+> 本机开发环境现在装的是 **DSH 0.2.2-rc.5**（`%APPDATA%\npm\node_modules\@deepseek-ai\dsh\package.json` 实测），
+> 两者之间**没有重新做过逐项真机验收**。所以在 0.2.2 上安装时，请把「真机验证」当成**旧版本结论**；
+> 接口契约断言（覆盖到 0.2.2-alpha.2）仍然有效，但它只证明槽位与 inject id 还在，不证明界面在这个版本上看着对。
 
 <details>
 <summary>dshfind 展示卡（440×200）</summary>
