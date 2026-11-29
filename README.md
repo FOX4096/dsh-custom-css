@@ -1,9 +1,9 @@
 # dsh-custom-css
 
-> **状态**：活跃 · 量产期 · v0.13.1（预览块 v4 + DSH 0.2.2 围栏修复，尚未发版）
+> **状态**：活跃 · 量产期 · v0.13.1（预览块 v4 + DSH 0.2.2 围栏修复，已发）
 > **最后可见更新**：2026-11-29
 > **一句话**：DSH Web GUI 的自定义 CSS 编辑器 + 不用写 CSS 的壁纸面板，样式表是宿主磁盘上的 `.css` 文件，写完即生效。
-> **下次先动**：0.13.1 未发（围栏修复已在 3081 上验过，见 [CHANGELOG](./CHANGELOG.md)）；README「真机验证」档位只到 DSH 0.2.0-rc.2，而本机现在跑的是 0.2.2-rc.5 —— 补一次逐项真机验收；预览块待拍板项见 [docs/preview-v4.md](./docs/preview-v4.md) §15。
+> **下次先动**：README「真机验证」档位只到 DSH 0.2.0-rc.2，而本机现在跑的是 0.2.2-rc.5 —— 补一次逐项真机验收；预览块待拍板项见 [docs/preview-v4.md](./docs/preview-v4.md) §15。
 > **入口**：`node tests/loader-smoke.cjs`（离线冒烟）· `node dev/instance.mjs up --port 3081`（开发实例）· `node tests/visual-probe.mjs --open-settings --shot`（无头 Edge 量测）
 
 <!-- Hero：徽章与色彩取自图标渐变的四个停靠点（绿 #257b56 / 青 #257083 / 蓝 #3156af / 紫 #6048bb）。
