@@ -9,14 +9,25 @@ host 侧在 `/dsh-custom-css` 前缀上挂了一组 JSON 端点。这是浏览�
 
 ## 请求围栏（必读）
 
-所有端点**必须**通过 Connection 服务的请求围栏：
+所有端点**必须**通过请求围栏。围栏在 DSH 0.2.2 换了形态，插件对**两代都认**：
+
+| 宿主 | 围栏在哪 | 插件怎么接 |
+| --- | --- | --- |
+| 0.2.2 起 | webserver 自己：注册时声明 `auth: 'required'`，handler 收到第三个参数 `peer`（已认证的对端） | `peer !== undefined` 即已放行；没声明 `auth` 的路由在 0.2.2 上同样被默认的 `required` 挡住 |
+| 更早 | Connection 服务：`connection.requestRejection(req)` 返回 `undefined` 表示放行，否则是要回的 http 状态码 | 拿到这个函数就照旧用它（判据与 401/403 文案都不变） |
 
 - 未认证 / 非信任来源 → **401 / 403**
-- 拿不到围栏（例如跑在非 Web composition 里）→ **503 fail-closed**，绝不裸奔
+- 两代围栏**都拿不到**（例如跑在非 Web composition 里）→ **503 fail-closed**，绝不裸奔
+- 围栏自己抛异常 → **503 fail-closed**，不会漏成 500、也不会把请求挂住
 
 所以从浏览器控制台直接 `fetch('/dsh-custom-css/list')` 会拿到 401 ——
 除非你带着页面自身的凭据（`credentials: 'same-origin'` 且已认证）。
 这是**设计如此**，不是坏了：这个路由能写磁盘，不能给任意来源用。
+
+> 0.13.1 之前这里只认 `connection.requestRejection`。0.2.2 把这个方法删掉之后，每个走到
+> handler 的请求都答 503 `connection fence unavailable` —— 浏览器半于是降级到 `localStorage`，
+> 行里出现「宿主文件接口不可用，样式暂存在浏览器：http 503」，而磁盘上的表看起来「不存在」。
+> 判别方法见[兼容性 · 失效模式的判别](./compat.md)。
 
 ## 端点
 

@@ -58,7 +58,7 @@ npm run compat:update     # 同上，并把结果写回 compat.json / README / �
 **契约对不上时零写入**并让 job 失败 —— 那时需要人工处理（改 slot、加回退），
 把「通过」写进文档是最坏的结果。
 
-## 两种失效模式的判别
+## 三种失效模式的判别
 
 这是最实用的一节：**症状不同，原因完全不同**。
 
@@ -66,6 +66,11 @@ npm run compat:update     # 同上，并把结果写回 compat.json / README / �
 | --- | --- | --- |
 | 行内控件**静默不出现**（**没有报错**） | DSH 把 `settings.general.item` 改名了 —— 这正是 `npm run compat` 要提前挡住的事 | `dsh web --dump-default-config` 看有没有本插件的段；跑 `npm run compat` |
 | 加载失败：`client-modules: require("…") missed the module table` | 那是给**旧一代 DSH** 编译的 bundle：它把平台包硬写进了产物（如 `@deepseek-ai/dsh-client-runtime/client`、`dsh-client-ui-primitives`），而当前代已删掉这些包 | 看插件是否在运行时硬 require 平台包。本插件 require 数为 0，**不受这类漂移影响** |
+| 行里出现降级横幅「宿主文件接口不可用，样式暂存在浏览器：http 503」，文件状态变成「浏览器存储」 | host 侧**围栏搬了家**：0.2.2 把认证收进 webserver 并删掉 `connection.requestRejection`；旧代码把「拿不到围栏」当 fail-closed，于是每个请求都 503 | `curl -i http://127.0.0.1:3080/dsh-custom-css/list`：**401** 说明围栏在工作、插件那侧没认到（0.13.1 之前）；**503 + `connection fence unavailable`** 就是它 |
+
+第三种**本插件已经修掉**（0.13.1）：两代围栏都认，`peer` 与 `requestRejection` 谁在就跟谁走
+（见 [host 侧文件接口 · 请求围栏](./api-host.md)）。留这一行是因为这种降级**是静默的** ——
+样式照旧生效，只有内容落错了地方（浏览器 `localStorage`），不主动查很容易一直这么用下去。
 
 第二种只能等插件作者更新 —— 但它**不会**发生在本插件上，这也是「运行时 require 为零」
 这个设计目标的实际价值。
@@ -74,5 +79,5 @@ npm run compat:update     # 同上，并把结果写回 compat.json / README / �
 
 - [README · 兼容性](../README.md#兼容性) —— 验证矩阵
 - [`compat.json`](../compat.json) —— 契约与已验证版本的机器可读来源
-- [已知坑](./known-issues.md) —— 跨代插件那一条
+- [已知坑](./known-issues.md) —— 跨代插件那一条、降级到 `localStorage` 那一条
 - [开发 · 测试](./testing.md) —— CI 里怎么跑

@@ -265,6 +265,33 @@ req.headers = {};
 const captured = {};
 await secondRoute.handler(req, { writeHead(status) { captured.status = status; }, end() {} });
 assert.strictEqual(captured.status, 503, 'without the fence the route fails closed');
+assert.strictEqual(
+  secondRoute.auth, 'required',
+  'the registration declares the webserver fence, so a host WITHOUT connection.requestRejection still authenticates first',
+);
+
+// --- DSH 0.2.2 moved the fence into the webserver ---------------------------
+// There `connection.requestRejection` no longer exists: the webserver authenticates the
+// request and hands the handler the admitted `peer`. Treating the missing method as
+// "fence unavailable" made every request 503 on 0.2.2 — the browser half then fell back
+// to localStorage ("宿主文件接口不可用，样式暂存在浏览器：http 503") and the user's sheets
+// stopped reaching disk. The route must serve when a peer was admitted.
+{
+  const admitted = Readable.from([]);
+  admitted.method = 'GET';
+  admitted.url = '/dsh-custom-css/list';
+  admitted.headers = {};
+  const seen = { status: 0, body: '' };
+  const res = {
+    writeHead(status) { seen.status = status; },
+    end(body) { seen.body = body ?? ''; },
+  };
+  await secondRoute.handler(admitted, res, { principal: 'peer-under-test' });
+  assert.strictEqual(seen.status, 200, 'a peer admitted by the webserver is served');
+  const listed = JSON.parse(seen.body);
+  assert.strictEqual(listed.ok, true, 'and the payload is the normal JSON answer');
+  assert.ok(Array.isArray(listed.files), 'with the file list the client expects');
+}
 
 
 // --- /active, the route nothing used to call --------------------------------

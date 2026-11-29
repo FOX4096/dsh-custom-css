@@ -2,6 +2,32 @@
 
 本文件记录 `dsh-custom-css` 的用户可见变更。版本号跟随 `package.json`。
 
+## 0.13.1 — 宿主文件接口在 DSH 0.2.2 上全员 503 的修复
+
+现象：设置行显示「**宿主文件接口不可用，样式暂存在浏览器：http 503**」，文件状态变成「浏览器存储」，
+行里写着「（无文件）」—— 磁盘上其实有 `custom.css`，只是读不到。
+
+根因：DSH 0.2.2 把**请求围栏**搬进了 webserver（路由注册声明 `auth`，handler 收到第三个参数 `peer`
+即已认证的对端），`connection.requestRejection` 这个老接口被删掉。host 半把「拿不到围栏」当
+fail-closed 处理 —— 这个决定本身没错 —— 于是**每个**走到 handler 的请求都答 503，包括带凭据的
+浏览器。在旧宿主上，这只会在「非 Web composition」里发生。
+
+修法：注册时声明 `auth: 'required'`，handler 收第三个参数 `peer`，两代围栏都认 ——
+`requestRejection` 在就照旧用它（判据与 401/403 文案不变），不在就看 `peer` 是否已被 webserver
+放行，两样都没有仍然 503 fail-closed。
+
+证据（同一份 0.2.2-rc.5 宿主、同一个 3081 开发实例，只换 host 代码）：
+
+| | 行的状态 | `GET /dsh-custom-css/list` |
+| --- | --- | --- |
+| 修前 | 「浏览器存储 · 宿主文件接口不可用，样式暂存在浏览器：http 503」 | **503** `connection fence unavailable` |
+| 修后 | 「已保存」 | **200** `{"ok":true,…}` |
+
+回归测试：`tests/host-api-smoke.mjs` 新增「路由声明了 `auth`」与「webserver 放行的 `peer` 会被服务」
+两条，并做过反向验证（把 `peer === undefined` 分支反打回 `else`，测试立刻红）。
+
+**升级后要重启 dsh**：这是 host 半的改动，刷新页面不够。
+
 ## 0.13.0 — 预览块 v4 重写、拾取后面板打不开的修复、预览画布、元素诊断、问题检测页、查找跳转修复
 
 ### 修复：拾取元素之后，规则面板不再自动出现
