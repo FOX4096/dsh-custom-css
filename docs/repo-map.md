@@ -20,6 +20,7 @@ dsh-custom-css/
 │   ├── home/           # 它的 DSH_HOME（独立，含会话与凭据）
 │   └── state/          # 带令牌的入口 URL + 实例日志
 ├── temp/               # 探针与 ego 的截图、量出来的 JSON（不进版本库）
+├── logs/               # 运行日志目录：*.log 不进库，只保留 .gitkeep 占位
 ├── tests/
 │   ├── loader-smoke.cjs      # 假 host 里真跑 client.js
 │   ├── host-api-smoke.mjs    # 假 webServer 驱动 host 路由
@@ -97,6 +98,11 @@ dsh-custom-css/
 ### `temp/` 不进版本库
 
 探针与 ego 的截图、量出来的 JSON 都落在这里。可以随时删。
+
+### `logs/` 只保留目录占位
+
+根 `logs/` 预留给按天命名的运行日志（`YYYY-MM-DD.log`）；`.gitignore` 的 `*.log` 负责忽略日志文件，目录里只有 `.gitkeep` 进版本库。
+开发实例自己的日志仍在 `dev/state/instance.log`（`dev/state/` 已整体忽略），不搬到这里。
 
 ### `dev/home/` 是独立的一份 DSH_HOME
 
