@@ -37,15 +37,32 @@ const effectCleanups = [];
 /** The DSH release the fake composition claims to run under (see the `/about` assertions). */
 const fakeRelease = { version: '0.2.1-rc.2', commit: 'abc1234' };
 
+const mcpRegistrations = [];
+const effect = (register) => {
+  const cleanup = register();
+  effectCleanups.push(cleanup);
+  return () => cleanup?.();
+};
 const ctx = {
   inject(services, body) {
+    if (services.length === 1 && services[0] === 'mcpManager') {
+      body({
+        effect,
+        get(name) {
+          if (name !== 'mcpManager') return undefined;
+          return {
+            register(name, entry) {
+              mcpRegistrations.push({ name, entry });
+              return () => { mcpRegistrations.disposed = true; };
+            },
+          };
+        },
+      });
+      return;
+    }
     assert.deepStrictEqual(services, ['webServer'], 'the plugin mounts on webServer');
     body({
-      effect: (register) => {
-        const cleanup = register();
-        effectCleanups.push(cleanup);
-        return () => cleanup?.();
-      },
+      effect,
       webServer: {
         register(registration) {
           route = registration;
@@ -81,6 +98,13 @@ apply(ctx, { watch: false });
 assert.ok(route !== undefined, 'the plugin must mount a route');
 assert.strictEqual(route.kind, 'prefix');
 assert.strictEqual(route.path, '/dsh-custom-css');
+assert.strictEqual(mcpRegistrations.length, 1, 'the optional MCP server registers once with mcpManager');
+assert.strictEqual(mcpRegistrations[0].name, 'custom-css');
+assert.strictEqual(mcpRegistrations[0].entry.transport, 'stdio');
+assert.strictEqual(mcpRegistrations[0].entry.command, process.execPath);
+assert.ok(String(mcpRegistrations[0].entry.args?.[0]).endsWith('mcp-server.js'), 'the registration launches lib/mcp-server.js');
+assert.strictEqual(mcpRegistrations[0].entry.env.DSH_HOME, path.dirname(stylesDir), 'the child gets the same DSH_HOME as this host');
+assert.strictEqual(mcpRegistrations[0].entry.toolCallTimeoutMs, 30000);
 
 /**
  * Drive the mounted handler with a fake request.
@@ -248,8 +272,10 @@ let secondRoute;
 // The mount under test is the FAIL-CLOSED path, and this suite deletes its temporary home at
 // the end: a real watcher here would outlive its own directory and keep the process alive (see
 // the first `apply` call), so this second mount skips it too.
+let secondMcp = 0;
 apply({
   inject: (services, body) => {
+    if (services[0] === 'mcpManager') { secondMcp += 1; return; }
     assert.deepStrictEqual(services, ['webServer']);
     body({
       effect: register => register(),
@@ -258,6 +284,7 @@ apply({
   },
   get: (name) => (name === 'clientModules' ? { release: fakeRelease } : undefined),
 }, { watch: false });
+assert.strictEqual(secondMcp, 1, 'a host without mcpManager still asks optionally, and does not register');
 const req = Readable.from([]);
 req.method = 'GET';
 req.url = '/dsh-custom-css/list';

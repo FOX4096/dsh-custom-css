@@ -8344,7 +8344,7 @@ const injected = { textContent: ownSheet };
   assert.strictEqual(mine.type, 'section', 'the contribution is a section element');
   assert.strictEqual(mine.props['data-dsh-wallpaper'], 'tabs', 'carrying this plugin\'s own marker');
   assert.strictEqual(mine.props['aria-label'], '插件内容分页', 'and a name a landmark reader can announce');
-  const tabLabels = allNodes(mine, 'button').filter(node => String(node.props?.className ?? '') === 'dshUi_segment').map(node => (node.children ?? []).join(''));
+  const tabLabels = allNodes(mine, 'button').filter(node => String(node.props?.className ?? '') === 'dshUi_tab').map(node => (node.children ?? []).join(''));
   assert.deepStrictEqual(tabLabels, ['自定义壁纸', '壁纸设置', '官方组件预览'], 'the section tabs name the three pages in order');
   assert.strictEqual(mine.props['data-dsh-active'], undefined, 'no extra state marker is needed on the root');
   /**
@@ -9012,7 +9012,138 @@ const injected = { textContent: ownSheet };
     'nothing was reset merely by rendering the section',
   );
 
-  console.log('loader-smoke: OK — shape, slots, host apply, offline fallback, seeding, highlighting, completion, validation, rule panel, property dropdowns, sheet switch, shorthand parts, save state machine, editor undo, sheet outline, variable check, capped scroll containers, picker write handoff, rule reopen handoff, string-aware scanning, comments in a declaration head, opaque url()s and nested blocks, comments in every scanner, panel binding, click targets, completion guards, element picker, selector escaping, picker label gate, no orphan CSS, honest DOM stubs, caret reveal, token scope and kind, unmount flush verified, history versions verified, find and replace verified, format verified, external sync verified, wallpaper verified, wallpaper settings verified, seat watchdog verified, selector audit verified, i18n verified, no Chinese in the English UI');
+  // --- 25. editor expand, ui.tabs, gallery search and preserved panes -------
+  {
+    const uiBoot = await boot({
+      fetchImpl: async (url) => {
+        if (url.endsWith('/list')) return jsonResponse({ ok: true, dir: 'C:/css', files: [{ name: 'custom.css', bytes: 20, mtime: 1 }], active: 'custom.css' });
+        if (url.includes('/read')) return jsonResponse({ ok: true, name: 'custom.css', css: '.a{color:red}', rev: 1 });
+        if (url.endsWith('/about')) return jsonResponse({ ok: true, version: '9.9.9', dsh: null, dshCommit: null });
+        throw new Error('unexpected request: ' + url);
+      },
+    });
+    const rawFind = (node, predicate) => {
+      if (node === null || typeof node !== 'object') return null;
+      if (predicate(node)) return node;
+      for (const child of node.children ?? []) {
+        const hit = rawFind(child, predicate);
+        if (hit !== null) return hit;
+      }
+      return null;
+    };
+    const rawFindAll = (node, predicate) => {
+      const out = [];
+      if (node === null || typeof node !== 'object') return out;
+      if (predicate(node)) out.push(node);
+      for (const child of node.children ?? []) out.push(...rawFindAll(child, predicate));
+      return out;
+    };
+    const rawButton = (tree, text) => rawFind(tree, node => node.type === 'button' && (node.children ?? []).join('') === text);
+    hookIndex = 0;
+    hookSlots.length = 0;
+    let rowTree = uiBoot.registrations[0].component();
+    assert.ok(rowTree !== null, 'the row renders for the editor tests');
+    const expandBtn = rawButton(rowTree, '放大编辑');
+    assert.ok(expandBtn !== undefined && expandBtn !== null, 'the editor exposes an expand button');
+    assert.strictEqual(expandBtn.props['aria-expanded'], false);
+    hookIndex = 0;
+    expandBtn.props.onClick();
+    hookIndex = 0;
+    rowTree = uiBoot.registrations[0].component();
+    let wrapNode = rawFind(rowTree, node => String(node.props?.className ?? '').includes('dshCc_editorWrap'));
+    assert.ok(String(wrapNode.props.className).includes('dshCc_editorFull'), 'expanding adds the tall editor class');
+    const collapseBtn = rawButton(rowTree, '收起编辑');
+    assert.ok(collapseBtn !== undefined && collapseBtn !== null, 'the expanded editor offers collapse');
+    assert.strictEqual(collapseBtn.props['aria-expanded'], true);
+    let escapePrevented = false;
+    hookIndex = 0;
+    wrapNode.props.onKeyDown({ key: 'Escape', defaultPrevented: false, preventDefault() { escapePrevented = true; } });
+    assert.strictEqual(escapePrevented, true, 'Escape is consumed by the expanded editor');
+    hookIndex = 0;
+    rowTree = uiBoot.registrations[0].component();
+    wrapNode = rawFind(rowTree, node => String(node.props?.className ?? '').includes('dshCc_editorWrap'));
+    assert.ok(!String(wrapNode.props.className).includes('dshCc_editorFull'), 'Escape collapses the editor');
+
+    // ui.tabs: real tablist/tab semantics, aria-controls and arrow-key movement.
+    const tabsProbe = uiBoot.mod.__probe.ui.tabs({
+      ariaLabel: '分页', value: 'a', idPrefix: 'probe',
+      items: [{ value: 'a', label: '甲' }, { value: 'b', label: '乙' }, { value: 'c', label: '丙' }],
+      onChange: (next) => { tabsProbe.chosen = next; },
+    });
+    assert.strictEqual(tabsProbe.props.role, 'tablist');
+    assert.strictEqual(tabsProbe.children.length, 3);
+    assert.deepStrictEqual(tabsProbe.children.map(button => button.props['aria-selected']), ['true', 'false', 'false']);
+    assert.strictEqual(tabsProbe.children[0].props['aria-controls'], 'probe-panel-a');
+    assert.strictEqual(tabsProbe.children[0].props.tabIndex, 0);
+    assert.strictEqual(tabsProbe.children[1].props.tabIndex, -1);
+    let focused = false;
+    tabsProbe.children[0].props.onKeyDown({
+      key: 'ArrowRight', preventDefault() {},
+      currentTarget: { parentElement: { querySelectorAll: () => Array.from({ length: 3 }, () => ({ focus() { focused = true; } })) } },
+    });
+    assert.strictEqual(tabsProbe.chosen, 'b', 'ArrowRight selects the next tab');
+    assert.strictEqual(focused, true, 'and moves focus with it');
+    tabsProbe.chosen = null;
+    tabsProbe.children[2].props.onKeyDown({ key: 'Home', preventDefault() {}, currentTarget: { parentElement: { querySelectorAll: () => [] } } });
+    assert.strictEqual(tabsProbe.chosen, 'a', 'Home returns to the first tab');
+
+    // Detail pagination: lazy panes, only one visible, hidden panes stay mounted.
+    hookIndex = 0;
+    hookSlots.length = 0;
+    let detailTree = uiBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+    const tabsList = rawFind(detailTree, node => node.props?.role === 'tablist');
+    assert.strictEqual(tabsList.children.length, 3, 'three tab buttons');
+    assert.deepStrictEqual(tabsList.children.map(node => (node.children ?? []).join('')), ['自定义壁纸', '壁纸设置', '官方组件预览']);
+    assert.deepStrictEqual(tabsList.children.map(node => node.props['aria-selected']), ['true', 'false', 'false']);
+    assert.strictEqual(rawFindAll(detailTree, node => String(node.props?.className ?? '') === 'dshCc_tabPane').length, 1, 'only the wallpaper pane is mounted before its tab is visited');
+    hookIndex = 0;
+    tabsList.children[1].props.onClick();
+    hookIndex = 0;
+    detailTree = uiBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+    const panes2 = rawFindAll(detailTree, node => String(node.props?.className ?? '') === 'dshCc_tabPane');
+    assert.strictEqual(panes2.length, 2, 'visiting a tab mounts it once');
+    assert.deepStrictEqual(panes2.map(pane => pane.props.hidden), [true, false], 'the old pane is hidden, not unmounted');
+    assert.deepStrictEqual(panes2.map(pane => pane.props.id), ['dshCc-tabs-panel-wallpaper', 'dshCc-tabs-panel-settings']);
+
+    // Visit the preview tab, then render the gallery component directly to drive search.
+    const tabsAfter = rawFind(detailTree, node => node.props?.role === 'tablist');
+    hookIndex = 0;
+    tabsAfter.children[2].props.onClick();
+    hookIndex = 0;
+    detailTree = uiBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+    const panes3 = rawFindAll(detailTree, node => String(node.props?.className ?? '') === 'dshCc_tabPane');
+    assert.deepStrictEqual(panes3.map(pane => pane.props.hidden), [true, true, false]);
+    const galleryEl = rawFind(detailTree, node => typeof node.type === 'function' && node.type.name === 'OfficialPreviewGallery');
+    assert.ok(galleryEl !== null, 'the preview pane wraps OfficialPreviewGallery');
+    hookIndex = 0;
+    hookSlots.length = 0;
+    let galleryTree = galleryEl.type(galleryEl.props ?? {});
+    const countItems = (tree) => rawFindAll(tree, node => String(node.props?.className ?? '').includes('dshPv_item')).length;
+    assert.strictEqual(countItems(galleryTree), 21, 'all 21 samples render by default');
+    assert.ok(rawFind(galleryTree, node => node.props?.className === 'dshPv_toolbar') !== null, 'gallery toolbar exists');
+    const groupNav = rawFind(galleryTree, node => node.props?.className === 'dshPv_nav');
+    assert.strictEqual(groupNav.children.length, 6, 'six group jump buttons');
+    const searchInput = rawFind(galleryTree, node => node.type === 'input' && node.props?.type === 'search');
+    assert.ok(searchInput !== null, 'gallery search input exists');
+    searchInput.props.onChange({ target: { value: 'Input' } });
+    hookIndex = 0;
+    galleryTree = galleryEl.type(galleryEl.props ?? {});
+    assert.strictEqual(countItems(galleryTree), 1, 'searching Input leaves one matching sample');
+    const clearBtn = rawButton(galleryTree, '清除搜索');
+    assert.ok(clearBtn !== null, 'the filtered toolbar offers clear');
+    clearBtn.props.onClick();
+    hookIndex = 0;
+    galleryTree = galleryEl.type(galleryEl.props ?? {});
+    assert.strictEqual(countItems(galleryTree), 21, 'clearing restores all samples');
+    const searchAgain = rawFind(galleryTree, node => node.type === 'input' && node.props?.type === 'search');
+    searchAgain.props.onChange({ target: { value: 'no-such-sample-xyz' } });
+    hookIndex = 0;
+    galleryTree = galleryEl.type(galleryEl.props ?? {});
+    assert.strictEqual(countItems(galleryTree), 0);
+    assert.ok(rawFind(galleryTree, node => String(node.props?.className ?? '') === 'dshUi_empty') !== null, 'empty state is shown when nothing matches');
+  }
+
+  console.log('loader-smoke: OK — shape, slots, host apply, offline fallback, seeding, highlighting, completion, validation, rule panel, property dropdowns, sheet switch, shorthand parts, save state machine, editor undo, sheet outline, variable check, capped scroll containers, picker write handoff, rule reopen handoff, string-aware scanning, comments in a declaration head, opaque url()s and nested blocks, comments in every scanner, panel binding, click targets, completion guards, element picker, selector escaping, picker label gate, no orphan CSS, honest DOM stubs, caret reveal, token scope and kind, unmount flush verified, history versions verified, find and replace verified, format verified, external sync verified, wallpaper verified, wallpaper settings verified, seat watchdog verified, selector audit verified, i18n verified, no Chinese in the English UI, editor expand / ui.tabs / gallery search / preserved panes verified');
 }
 
 main().catch((error) => {

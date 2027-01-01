@@ -23,7 +23,7 @@ const lines = text.split('\n');
 /** 组件库拥有的类：控件、行布局、反馈、小节。 */
 const KIT_CLASSES = [
   'dshUi_button', 'dshUi_buttonDanger', 'dshUi_buttonSm', 'dshUi_buttonIcon', 'dshUi_spinner',
-  'dshUi_segments', 'dshUi_segment',
+  'dshUi_segments', 'dshUi_segment', 'dshUi_tabs', 'dshUi_tab',
   'dshUi_switch', 'dshUi_switchTrack', 'dshUi_switchThumb', 'dshUi_switchLabel',
   'dshUi_badge', 'dshUi_choiceWrap', 'dshUi_field', 'dshUi_fieldInvalid',
   'dshUi_fieldFail', 'dshUi_fieldMessage', 'dshUi_slider',

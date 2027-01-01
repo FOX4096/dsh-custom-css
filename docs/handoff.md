@@ -30,12 +30,15 @@
 
 ## 2. 这个仓库的形状
 
-- `lib/index.js`：host 侧（文件 API、设置 schema、注入）。
+- `lib/index.js`：host 侧（文件 API、设置 schema、注入、可选 MCP 注册）。
+- `lib/mcp-server.js`：零依赖 stdio MCP 服务（9 个工具，列出/读写/切换样式表与壁纸/设置记录）。
 - `lib/client.js`：全部界面（约 1.25 万行，浏览器侧，**没有构建**，`ROW_CSS` 是拼起来的样式数组）。
-- 插件详情页「设置」里的二级分页：`plugins.detail.section` 只注册一个 `custom-css-tabs`（order 20）→ `CustomCssTabsSection`，内部用 `ui.segments` 切换「自定义壁纸 / 壁纸设置 / 官方组件预览」三页（默认壁纸，一次只显示一页，对齐费用计量插件的内部分页）。不再注册 `plugins.tab`、`custom-css-wallpaper`、`custom-css-wallpaper-settings`。画廊仍是 `OfficialPreviewGallery`（21 个样本，不 import 官方 React 模块，只用官方 CSS Module 类名 + DOM/ARIA 结构；类名前缀从 CSSOM 后缀解析、回退 DSH 0.4.0-rc.1 表）。改 `lib/client.js` 后重启 dev 3081。
+- 插件详情页「设置」里的二级分页：`plugins.detail.section` 只注册一个 `custom-css-tabs`（order 20）→ `CustomCssTabsSection`，内部用 `ui.tabs` 切换「自定义壁纸 / 壁纸设置 / 官方组件预览」三页（默认壁纸；真 tablist/tab、方向键可达、无外框、选中实底 accent）。不再注册 `plugins.tab`、`custom-css-wallpaper`、`custom-css-wallpaper-settings`。三个 pane 懒挂载后保留在 DOM，非当前页用 `hidden` 隐藏，切换不会丢壁纸 URL 草稿、提示、设置页状态或画廊搜索词。画廊 `OfficialPreviewGallery`（21 个样本）顶部有 sticky 工具条：搜索框、6 个分组跳转和命中计数，搜索无结果时显示空态；不 import 官方 React 模块，只用官方 CSS Module 类名 + DOM/ARIA 结构，类名前缀从 CSSOM 后缀解析、回退 DSH 0.4.0-rc.1 表。
+- 设置→通用的 CSS 编辑器：工具条「放大编辑 / 收起编辑」给 `.dshCc_editorWrap` 加 `.dshCc_editorFull`（`height:min(72vh,720px)`），文本/保存状态不变，Esc 收起；不用 fixed 浮层，避开设置对话框的 transform/overflow 坑。
+- 可选 MCP：`lib/mcp-server.js` 是零依赖 stdio JSON-RPC 服务（newline-delimited），`lib/index.js` 的 `apply` 在 `mcpManager` 存在时 `register('custom-css', { transport:'stdio', command: process.execPath, args:[mcp-server.js], env:{ DSH_HOME } })`；无 `mcpManager` 的环境自动跳过。工具 9 个：list_sheets / read_sheet / write_sheet / activate_sheet / set_sheet_enabled / get_wallpaper / update_wallpaper / get_settings / update_settings；写入复用 host 的路径校验、快照与 1MB 上限，只操作扩展自己的 `custom-css` 目录。`node tests/mcp-smoke.mjs` 用真实子进程握手并跑全工具与拒绝路径。
 - PRTS §3 `--dsw-specific-sidebar-nav-item-active-accent` 是 QuestionComposer 推荐徽标的底色（不是文字色），必须映射 accent-subtle；若映射为 accent，会与徽标文字色 `--dsw-alias-button-info-fill`（同为 accent）重合，只显示纯色方块、看不到「推荐」。
 - `shared/`：随包发布的样式基座，`shared/sync.mjs --check` 会核对源块与产物是否一致。
-- `tests/`：三套冒烟 + 八个审计 + `visual-probe.mjs`（CDP 真机探针）。
+- `tests/`：四套冒烟（loader / host-api / probe-strict / mcp）+ 八个审计 + `visual-probe.mjs`（CDP 真机探针）。
 - `dev/`：开发实例（独立 `DSH_HOME`）、`dsh-alpha`（alpha 版 DSH 的依赖树）。
 
 界面文案一律走 `t(key)`（zh + en 两份词典，少一份 `i18n verified` 会红）；内容（属性字典）走
