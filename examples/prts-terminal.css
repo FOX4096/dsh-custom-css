@@ -14,8 +14,8 @@
  *    但 bg-base / bg-layer-1 / bg-layer-2 / bg-module-platform 四个令牌单独用 `body, body[data-ds-dark-theme]`：
  *    自定义壁纸插件的同名令牌写在 `html body` 上（按「界面浓度」重算透明色），这层必须让壁纸规则能胜出，否则壁纸被不透明画布盖住。
  * 3) 形状与组件也按 PRTS：按钮/面板方角（radius 0/2px）+ 600 字重按钮；§8 侧栏随主题（浅色=档案纸白沿用 PRTS 浅色令牌，仅深色 body[data-ds-dark-theme] 才切成终端深色 chrome；变量挂在 display:contents 的插槽上、外观画到直接子元素）；
- *    §9 给输入/对话框/菜单/列表/输入区/代码块/表格加 1px 描边与 accent 顶线；§10 用稳定钩子（role / aria-* / data-slot，必要时才用类名后缀）做组件级覆盖：
- *    链接、开关、页签/导航、键帽、标题与 hero 标题、hr、复选/单选、标签/徽标、卡片、外观选择卡、下拉触发器、菜单项/列表选项；§11 给自有扩展的 dshUi_* / dshCc_* 组件库补上同一套 PRTS 按钮、分段控件、下拉触发器、输入框与滑块规格，并把自有代码编辑器的外层框与内部透明 textarea/pre 分层整理、隐藏输入层滚动条。；§12 补官方 Tag/Pill 的方角与 600 字重（颜色仍走 tone 令牌）；§13 给官方设置页的模块级按钮（模型/Agent 预设）补 600 字重与辅助模型下拉的方角描边；§14 把官方快捷键弹层的搜索框合成单层 PRTS 方角输入（外框 surface + 1px 线，内部 input 透明无边框）；§15 官方 Tooltip 改 PRTS 反色提示（方角、md 阴影，浅色深底浅字/深色浅底深字；内部 kbd 键帽按反色前景混出半透明底/描边，并清掉官方 ShortcutKeys joined 组的实底、+ 分隔符透明，避免整组快捷键显示成空白块）。只改外观，不改字号/内边距/布局。
+ *    §9 给输入/对话框/菜单/列表/输入区/代码块/表格加 1px 描边与 accent 顶线；§10 用稳定钩子（role / aria-* / data-slot，必要时才用类名后缀）做组件级覆盖（含 10px 方角 webkit 滚动条；scrollbar-color 仅在不支持该伪元素的 Firefox 兜底）：
+ *    链接、开关、页签/导航、键帽、标题与 hero 标题、hr、复选/单选、标签/徽标、卡片、外观选择卡、下拉触发器、菜单项/列表选项；§11 给自有扩展的 dshUi_* / dshCc_* 组件库补上同一套 PRTS 按钮、分段控件、下拉触发器、输入框与滑块规格（滑块改 appearance:none，4px line-strong 轨道 + 16px 方角 accent 滑块，替换原生近黑粗轨/圆滑块），并把自有代码编辑器的外层框与内部透明 textarea/pre 分层整理、隐藏输入层滚动条。；§12 补官方 Tag/Pill 的方角与 600 字重（颜色仍走 tone 令牌）；§13 给官方设置页的模块级按钮（模型/Agent 预设）补 600 字重与辅助模型下拉的方角描边；§14 把官方快捷键弹层的搜索框合成单层 PRTS 方角输入（外框 surface + 1px 线，内部 input 透明无边框）；§15 官方 Tooltip 改 PRTS 反色提示（方角、md 阴影，浅色深底浅字/深色浅底深字；内部 kbd 键帽按反色前景混出半透明底/描边，并清掉官方 ShortcutKeys joined 组的实底、+ 分隔符透明，避免整组快捷键显示成空白块）。只改外观，不改字号/内边距/布局。
  * 4) 终端底纹在 body::before 画（fixed、z-index:-1、pointer-events:none），取 PRTS 的 --ak-grid-color。生成器在 Temp/prts-src/gen-theme.mjs，改生成器后重跑，不手改产物。
  * ══════════════════════════════════════════════════════════════════════════ */
 
@@ -329,9 +329,13 @@ html body[data-ds-dark-theme]::before {
 ::selection {
   background: var(--dsh-prts-selection);
 }
-html body,
-html body[data-ds-dark-theme] {
-  scrollbar-color: var(--dsh-prts-scrollbar) transparent;
+/* Chromium/Edge 只要在元素上设了 scrollbar-color，就会忽略 ::-webkit-scrollbar 伪元素，退回系统圆角滚动条；
+ * 因此标准颜色只留给不支持 ::-webkit-scrollbar 的浏览器（Firefox 等），Chromium 用 §10 的 10px 方角轨道。 */
+@supports not selector(::-webkit-scrollbar) {
+  html body,
+  html body[data-ds-dark-theme] {
+    scrollbar-color: var(--dsh-prts-scrollbar) transparent;
+  }
 }
 
 /* ── §6  PRTS 形状：方角（radius 0/2px）+ 600 字重按钮 ───────────────────── */
@@ -486,6 +490,9 @@ html body ::-webkit-scrollbar-thumb {
   border-radius: 0;
   border: 2px solid transparent;
   background-clip: padding-box;
+}
+html body ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--dsh-prts-line-strong);
 }
 html body ::-webkit-scrollbar-track {
   background: transparent;
@@ -742,14 +749,50 @@ html body .dshUi_field[aria-invalid="true"],
 html body .dshCc_propText[aria-invalid="true"] {
   border-color: var(--dsh-prts-danger) !important;
 }
-/* 滑块：原生 range 不该被 §9 的「文本输入」规则套上白底方框——清掉边框/底色，只保留 accent 强调色与焦点轮廓 */
+/* 滑块：原生 range 不该被 §9 的「文本输入」规则套上白底方框；原生的 accent-color 在浅色下仍是近黑粗轨 + 圆滑块，
+ * 与 PRTS 的细线/方角不一致（实测 0% 时轨道 rgb(59,59,59) 粗 8px 圆头，滑块圆球）。
+ * 用 appearance:none 重画：4px line-strong 轨道 + 16px 方角 accent 滑块；禁用态仍由插件 opacity:.4 表达。 */
 html body input.dshUi_slider,
 html body .dshUi_slider {
+  -webkit-appearance: none !important;
+  appearance: none !important;
   background-color: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   accent-color: var(--dsh-prts-accent) !important;
+  cursor: pointer;
+}
+html body input.dshUi_slider::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--dsh-prts-line-strong) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+html body input.dshUi_slider::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  background: var(--dsh-prts-accent) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body input.dshUi_slider::-moz-range-track {
+  height: 4px;
+  background: var(--dsh-prts-line-strong) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+html body input.dshUi_slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--dsh-prts-accent) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 html body input.dshUi_slider:focus-visible {
   outline: 2px solid var(--dsh-prts-focus) !important;
