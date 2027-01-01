@@ -104,7 +104,7 @@ dsh plugin --profile web add dsh-custom-css
 | **排查问题** | [已知坑与已知限制](./docs/known-issues.md) · [兼容性](./docs/compat.md) · [host 侧文件接口](./docs/api-host.md) |
 | **看预览与令牌** | [预览块](./docs/preview.md) · [令牌管理](./docs/token-manager.md) · [效果预设](./docs/presets.md) |
 
-另有可直接导入的示例：[`examples/acrylic.css`](./examples/acrylic.css) —— 完整的亚克力皮肤（渐变壁纸 + 玻璃面板 + 背景模糊）；[`examples/prts-terminal.css`](./examples/prts-terminal.css) —— PRTS 终端（**全覆盖**，约 580 行：136 个 `--dsw-alias-*` + 23 个 `--dsw-specific-*` 映射到 prts-design v0.1.41 语义令牌，外加 PRTS 字体栈 / 方角按钮 / 终端深色侧栏 / 1px 描边输入与面板；§10 再用 role / aria / data-slot 等稳定钩子做**组件级覆盖**：链接、开关、导航与页签、键帽、标题与 hero 展示字、分隔线、复选/单选、标签/徽标、卡片与外观选择卡、下拉触发器、菜单与列表选项）；
+另有可直接导入的示例：[`examples/acrylic.css`](./examples/acrylic.css) —— 完整的亚克力皮肤（渐变壁纸 + 玻璃面板 + 背景模糊）；[`examples/prts-terminal.css`](./examples/prts-terminal.css) —— PRTS 终端（**全覆盖**，约 620 行：136 个 `--dsw-alias-*` + 23 个 `--dsw-specific-*` 映射到 prts-design v0.1.41 语义令牌，外加 PRTS 字体栈 / 方角按钮 / 终端深色侧栏 / 1px 描边输入与面板；§10 再用 role / aria / data-slot 等稳定钩子做**组件级覆盖**：链接、开关、导航与页签、键帽、标题与 hero 展示字、分隔线、复选/单选、标签/徽标、卡片与外观选择卡、下拉触发器、菜单与列表选项）；
 想学怎么写就看 [`examples/showcase.css`](./examples/showcase.css)（60 行的最小示例）。
 两者都由 [`examples/README.md`](./examples/README.md) 导览。
 

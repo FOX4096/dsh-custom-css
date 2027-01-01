@@ -399,6 +399,26 @@ html body [role="button"] {
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #f0f0f0 !important;
 }
+/* 侧栏里的输入类控件：§9 的统一 surface 底在深色终端 chrome 里会变成白底白字
+ * （实测「搜索会话」输入：bg rgb(255,255,255)、color rgb(240,240,240)）。侧栏固定用终端深色。 */
+[data-slot="sidebar"] input:not([type="checkbox"]):not([type="radio"]),
+[data-slot="sidebar"] textarea,
+[data-slot="sidebar"] select {
+  background-color: #1a1b1c !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f0f0f0 !important;
+  caret-color: #18d1ff;
+}
+[data-slot="sidebar"] input::placeholder,
+[data-slot="sidebar"] textarea::placeholder {
+  color: #8d8d8d !important;
+}
+[data-slot="sidebar"] input:not([type="checkbox"]):not([type="radio"]):focus,
+[data-slot="sidebar"] textarea:focus,
+[data-slot="sidebar"] select:focus {
+  border-color: #18d1ff !important;
+  outline-color: #18d1ff;
+}
 
 /* ── §9  PRTS 方角 + 1px 描边：输入 / 对话框 / 菜单 / 输入区 / 代码块 / 表格 / 滚动条 ── */
 html body input:not([type="checkbox"]):not([type="radio"]),
@@ -460,16 +480,36 @@ html body ::-webkit-scrollbar-track {
 /* 链接 */
 html body a { color: var(--dsh-prts-link); }
 html body a:hover { color: var(--dsh-prts-link-hover); }
-/* 开关：方角轨道 + PRTS 强调色/中性色（[role="switch"] 是稳定钩子） */
-html body [role="switch"] {
+/* 开关：DSH 有两代实现。原生 [role="switch"] 按钮本身就是轨道；插件的 .dshUi_switch 是「轨道 + 文字」的外壳，
+ * 外壳不能整块填 accent（实测会把「已启用」文字也刷在蓝底上）。 */
+html body [role="switch"]:not(.dshUi_switch) {
   border-radius: 0 !important;
   border: 1px solid var(--dsh-prts-line-strong) !important;
   background-color: var(--dsh-prts-inset) !important;
 }
-html body [role="switch"][aria-checked="true"] {
+html body [role="switch"]:not(.dshUi_switch)[aria-checked="true"] {
   background-color: var(--dsh-prts-accent) !important;
   border-color: var(--dsh-prts-accent) !important;
 }
+/* 插件自绘开关：外壳透明方角，只给子轨道上色；滑块方角。 */
+html body .dshUi_switch {
+  border-radius: 0 !important;
+  border-color: transparent !important;
+  background-color: transparent !important;
+}
+html body .dshUi_switch:hover:not(:disabled) {
+  background-color: var(--dsh-prts-hover) !important;
+}
+html body .dshUi_switchTrack {
+  border-radius: 0 !important;
+  background-color: var(--dsh-prts-inset) !important;
+  box-shadow: inset 0 0 0 1px var(--dsh-prts-line-strong);
+}
+html body .dshUi_switch[aria-checked="true"] .dshUi_switchTrack {
+  background-color: var(--dsh-prts-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--dsh-prts-accent);
+}
+html body .dshUi_switchThumb { border-radius: 0 !important; }
 /* 页签 / 导航选中：左侧 3px 青色竖条 + 淡青底（PRTS 当前项） */
 html body [role="tab"][aria-selected="true"] {
   border-bottom: 2px solid var(--dsh-prts-accent) !important;
@@ -499,8 +539,8 @@ html body [class$="_headline"], html body [class*="_headline "] {
   letter-spacing: -0.01em;
 }
 html body hr { border: 0; border-top: 1px solid var(--dsh-prts-line) !important; }
-/* 开关里的滑块 / 复选框：方角 */
-html body [role="switch"] > *,
+/* 开关里的滑块 / 复选框：方角（含插件 Track 下的 Thumb 与原生开关的直接子滑块） */
+html body [role="switch"] *,
 html body input[type="checkbox"], html body input[type="radio"] {
   border-radius: 0 !important;
 }
