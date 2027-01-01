@@ -341,3 +341,93 @@ html body [role="button"] {
   border-radius: 0 !important;
   font-weight: 600;
 }
+
+/* ── §7  PRTS 字体栈（tokens.css：--ak-font-body / display / mono） ─────── */
+:root body,
+:root body[data-ds-dark-theme] {
+  --dsh-font-family-text-default: "Source Han Sans SC", "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --dsw-font-family: var(--dsh-font-family-text-default);
+  --dsw-font-family-brand: "Novecento Sans Wide", "Bender", "Oswald", "Arial Narrow", system-ui, sans-serif;
+  --dsh-font-family-code-default: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ds-font-family-code: var(--dsh-font-family-code-default);
+}
+
+/* ── §8  PRTS 终端 chrome：侧栏恒为深色终端（PRTS 页眉/侧栏在亮色下也吃终端配色） ── */
+[data-slot="sidebar"] {
+  --dsw-alias-bg-base: #0f0f10;
+  --dsw-alias-bg-layer-1: #1a1b1c;
+  --dsw-alias-bg-layer-2: #232425;
+  --dsw-alias-bg-layer-3: #2d2e30;
+  --dsw-alias-bg-module-platform: #1a1b1c;
+  --dsw-alias-settings-card-fill: #1a1b1c;
+  --dsw-alias-label-primary: #f0f0f0;
+  --dsw-alias-label-secondary: #c9c9c9;
+  --dsw-alias-label-tertiary: #8d8d8d;
+  --dsw-alias-label-caption: #6f7071;
+  --dsw-alias-border-l1: rgba(255, 255, 255, 0.06);
+  --dsw-alias-border-l2: rgba(255, 255, 255, 0.12);
+  --dsw-alias-border-l4: rgba(255, 255, 255, 0.2);
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.06);
+  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.11);
+  --dsw-alias-brand-primary: #18d1ff;
+  background-color: #0f0f10;
+  color: #f0f0f0;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+[data-slot="sidebar"] button {
+  color: #f0f0f0;
+}
+[data-slot="sidebar"] button[class*="_newSession"] {
+  background-color: #1a1b1c !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #f0f0f0 !important;
+}
+
+/* ── §9  PRTS 方角 + 1px 描边：输入 / 对话框 / 菜单 / 输入区 / 代码块 / 表格 / 滚动条 ── */
+html body input:not([type="checkbox"]):not([type="radio"]),
+html body textarea,
+html body select {
+  border-radius: 0 !important;
+  border: 1px solid var(--dsh-prts-line-strong) !important;
+  background-color: var(--dsh-prts-surface) !important;
+}
+html body input:not([type="checkbox"]):not([type="radio"]):focus,
+html body textarea:focus,
+html body select:focus {
+  outline: 2px solid var(--dsh-prts-focus);
+  outline-offset: -1px;
+  border-color: var(--dsh-prts-focus) !important;
+}
+html body [role="dialog"],
+html body [role="menu"],
+html body [data-slot="conversation.composer.bar"],
+html body [data-slot="conversation.hero.frame"] {
+  border: 1px solid var(--dsh-prts-line-strong) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+html body pre,
+html body code {
+  border-radius: 0 !important;
+}
+html body pre {
+  border: 1px solid var(--dsh-prts-line) !important;
+  background-color: var(--dsh-prts-inset) !important;
+}
+html body table th,
+html body table td {
+  border-color: var(--dsh-prts-line) !important;
+}
+html body ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html body ::-webkit-scrollbar-thumb {
+  background: var(--dsh-prts-scrollbar);
+  border-radius: 0;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html body ::-webkit-scrollbar-track {
+  background: transparent;
+}

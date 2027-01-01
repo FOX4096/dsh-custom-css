@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | [`showcase.css`](./showcase.css) | **想学怎么写**自定义 CSS | 最小而安全的一组改动：只用设计变量、不选构建哈希类名、不写 `!important`。60 行，读得完 |
 | [`acrylic.css`](./acrylic.css) | **想直接要个好看的皮肤** | 完整的亚克力（Acrylic）皮肤：渐变壁纸 + 半透明玻璃面板 + 背景模糊。约 400 行，覆盖全界面 |
-| [`prts-terminal.css`](./prts-terminal.css) | **想要方舟风格的终端配色** | **全覆盖** PRTS 终端 × 档案库双主题：DSH 的 135 个 `--dsw-alias-*`（背景/表面、文本、描边、交互、按钮、浮层、代码/diff、状态色、滚动条、JSON 树、插画）与 23 个 `--dsw-specific-*` 全部映射到 prts-design v0.1.41 的语义令牌（资源库 vendor 的同一份源码）；深/浅两套 + 网格底纹；并按 PRTS `components/button.css` 覆盖形状：radius 令牌 0/2px、按钮 0 圆角 + 600 字重。约 345 行 |
+| [`prts-terminal.css`](./prts-terminal.css) | **想要方舟风格的终端配色** | **全覆盖** PRTS 终端 × 档案库双主题：DSH 的 135 个 `--dsw-alias-*`（背景/表面、文本、描边、交互、按钮、浮层、代码/diff、状态色、滚动条、JSON 树、插画）与 23 个 `--dsw-specific-*` 全部映射到 prts-design v0.1.41 的语义令牌（资源库 vendor 的同一份源码）；深/浅两套 + 网格底纹；并按 PRTS `components/button.css` 覆盖形状：radius 令牌 0/2px、按钮 0 圆角 + 600 字重。结构层：PRTS 字体栈、侧栏恒为终端深色 chrome、输入区/对话框/菜单/代码块/表格 1px 描边、方角滚动条。约 430 行 |
 
 三份都是**导入即用**，不改动仓库里的任何东西。
 
