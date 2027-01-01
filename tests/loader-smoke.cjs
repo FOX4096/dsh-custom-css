@@ -8842,6 +8842,13 @@ const injected = { textContent: ownSheet };
     'a closed trigger is not copied — the menu belongs to nothing',
   );
   assert.strictEqual(closedMenu.style.width, undefined, 'and the menu is left alone');
+  const narrowMenu = { style: {} };
+  assert.strictEqual(fitMenu(narrowMenu, fakeTrigger('true', 36)), false, 'a collapsed rail trigger does not squeeze the menu to icon width');
+  assert.strictEqual(narrowMenu.style.width, undefined, 'the narrow menu keeps its natural width');
+  const previouslyFitted = { style: { width: '252px', minWidth: '252px' }, dataset: { dshMenuWidthFitted: '1' } };
+  assert.strictEqual(fitMenu(previouslyFitted, fakeTrigger('true', 36)), false);
+  assert.strictEqual(previouslyFitted.style.width, '', 'resizing to a narrow trigger clears a previously applied width');
+  assert.strictEqual(previouslyFitted.style.minWidth, '');
   const zeroMenu = { style: {} };
   assert.strictEqual(fitMenu(zeroMenu, fakeTrigger('true', 0)), false, 'a zero-width trigger is ignored');
   assert.strictEqual(fitMenu(null, fakeTrigger('true', 252)), false, 'no menu, nothing to do');
