@@ -12,7 +12,8 @@
  * 1) 只改令牌：把 DSH 的 --dsw-* 重新指向 PRTS 语义令牌，不逐个控件覆盖、不碰几何。
  * 2) 深浅两套都写在 body 上；选择器必须写 `html body, html body[data-ds-dark-theme]` ——
  *    DSH 0.4 把背景类令牌定义在 html body（特异性 0,1,2），只写 body 会输。
- * 3) 不碰几何：不改圆角/字号/内边距；唯一画出来的是 body::before 的网格底纹（fixed、z-index:-1、
+ * 3) 形状也按 PRTS：按钮/面板方角（radius 0/2px）+ 600 字重按钮（prts-design components/button.css：--ak-radius: 0、
+ *    1px 描边、600 字重）；不改字号/内边距/布局。唯一画出来的是 body::before 的网格底纹（fixed、z-index:-1、
  *    pointer-events:none），用 PRTS 的 --ak-grid-color 取值。
  * ══════════════════════════════════════════════════════════════════════════ */
 
@@ -320,4 +321,23 @@ html body[data-ds-dark-theme]::before {
 html body,
 html body[data-ds-dark-theme] {
   scrollbar-color: var(--dsh-prts-scrollbar) transparent;
+}
+
+/* ── §6  PRTS 形状：方角（radius 0/2px）+ 600 字重按钮 ───────────────────── */
+/* DSH 的 radius 令牌定义在 :root（特异性 0,1,0）；这里用 :root body 提高特异性再覆盖。
+ * PRTS 规格（components/button.css）：--ak-radius: 0（方角）、--ak-radius-sm: 2px、1px 描边、600 字重。 */
+:root body,
+:root body[data-ds-dark-theme] {
+  --dsw-radius-xs: 0px;
+  --dsw-radius-sm: 0px;
+  --dsw-radius-md: 2px;
+  --dsw-radius-lg: 2px;
+  --dsw-radius-xl: 2px;
+  --dsw-radius-panel: 2px;
+}
+/* 有的控件把圆角写死在局部样式里而不是走令牌：按钮自身也强制方角 */
+html body button,
+html body [role="button"] {
+  border-radius: 0 !important;
+  font-weight: 600;
 }
