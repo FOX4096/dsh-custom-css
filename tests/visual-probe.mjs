@@ -668,8 +668,13 @@ async function dismissBlockingDialogs(session, onStep) {
 	const seen = await session.evaluate(`(() => {
 		const dialogs = [...document.querySelectorAll('[role="dialog"], [aria-modal="true"]')]
 			.filter(node => node.getBoundingClientRect().width > 0);
-		const dialog = dialogs.find(node => node.querySelector('[class*="dshCc_"]') === null);
-		if (dialog === undefined) return null;
+		let dialog = dialogs.find(node => node.querySelector('[class*="dshCc_"]') === null);
+		// 0.4.0-rc.2 的 Preview Notice 没有 role=dialog / aria-modal：退一步用可见的 Continue/继续 主按钮定位卡片
+		if (dialog === undefined) {
+			const btn = [...document.querySelectorAll('button')].find(n => n.getBoundingClientRect().width > 0 && /^(Continue|继续|Got it|知道了)$/i.test((n.innerText || '').trim()) && n.closest('[class*="dshCc_"]') === null);
+			if (btn === undefined) return null;
+			dialog = btn.closest('[class*="overlay"], [class*="Overlay"], [class*="modal"], [class*="Modal"], [class*="dialog"], [class*="Dialog"]') || btn.parentElement;
+		}
 		return {
 			text: (dialog.innerText || '').trim().split('\\n')[0].slice(0, 40),
 			buttons: [...dialog.querySelectorAll('button')]
@@ -682,8 +687,13 @@ async function dismissBlockingDialogs(session, onStep) {
 	const how = await session.evaluate(`(() => {
 		const dialogs = [...document.querySelectorAll('[role="dialog"], [aria-modal="true"]')]
 			.filter(node => node.getBoundingClientRect().width > 0);
-		const dialog = dialogs.find(node => node.querySelector('[class*="dshCc_"]') === null);
-		if (dialog === undefined) return 'already gone';
+		let dialog = dialogs.find(node => node.querySelector('[class*="dshCc_"]') === null);
+		if (dialog === undefined) {
+			const btn = [...document.querySelectorAll('button')].find(n => n.getBoundingClientRect().width > 0 && /^(Continue|继续|Got it|知道了)$/i.test((n.innerText || '').trim()) && n.closest('[class*="dshCc_"]') === null);
+			if (btn === undefined) return 'already gone';
+			btn.click();
+			return 'clicked “' + (btn.innerText || '').trim() + '” (no role=dialog card)';
+		}
 		// 主按钮优先：Continue / 继续 / OK / 确定 / Got it / 知道了。那一版的卡片只有这一条出路。
 		const buttons = [...dialog.querySelectorAll('button')];
 		const primary = buttons.find(node => /^(Continue|继续|Got it|知道了|OK|确定|Close|关闭)$/i.test((node.innerText || '').trim()));
@@ -729,6 +739,8 @@ async function openSettings(session, result) {
 
 	// 挡住页面的通知（「开始使用」/「Preview Notice」）先关掉：它不在本插件的地盘里，但截图里
 	// 只有它，而它下面的一切都点不着。三副面孔、三轮重试，理由见 dismissBlockingDialogs。
+	// 首启通知可能晚几百毫秒到几秒才出现：先等一拍再关，避免「还没出现 → 随后被它挡住」的竞态
+	await sleep(1800);
 	for (let round = 0; round < 3; round += 1) {
 		if ((await dismissBlockingDialogs(session, step)) === false) break;
 	}
@@ -797,7 +809,8 @@ async function openSettings(session, result) {
 		const triggers = [...document.querySelectorAll('[aria-haspopup="menu"]')]
 			.filter(node => node.getBoundingClientRect().width > 0);
 		const label = (node) => ((node.innerText || node.getAttribute('aria-label') || '') + ' ' + (node.getAttribute('aria-label') || '')).replace(/\\s+/g, ' ').trim();
-		const named = triggers.find(node => /更多|More/.test(label(node)));
+		// 0.4.0 侧栏有两个「更多 / More」（顶部那个是插件菜单，底部那个才含设置）：有多个时取最靠下的
+		const named = triggers.filter(node => /更多|More/.test(label(node))).sort((left, right) => right.getBoundingClientRect().y - left.getBoundingClientRect().y)[0];
 		const bottom = triggers.slice().sort((left, right) => right.getBoundingClientRect().y - left.getBoundingClientRect().y)[0];
 		const trigger = named ?? bottom;
 		if (trigger === undefined) return null;
@@ -825,6 +838,11 @@ async function openSettings(session, result) {
 			? `打开的是「${viaMenu.label}」菜单，里面没有「设置」项：${picked.labels.join(' / ') || '（空）'}；侧栏的菜单按钮：${viaMenu.others.join(' / ')}`
 			: `点了「${picked.label}」，但面板里没有本插件那行`);
 		await closeMenu();
+	}
+
+	// 菜单操作期间首启通知也可能才出现：再关一轮，别让它挡住快捷键那条路
+	for (let round = 0; round < 3; round += 1) {
+		if ((await dismissBlockingDialogs(session, step)) === false) break;
 	}
 
 	// 第三条路：菜单里写着的那个快捷键。它比任何选择器都稳，但只有菜单可见时才知道它存在，

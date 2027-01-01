@@ -7,7 +7,7 @@
 - 新示例 `examples/prts-terminal.css`：配色取自「方舟资源库」的 PRTS 终端 × 档案库双主题（`--ak-*` 调色板：终端深色 #0f0f10 / #1a1b1c / 青 #18d1ff，档案浅色 #f5f5f5 / #ffffff / 深青 #0b83b8）。只改 `--dsw-alias-*` 令牌（表面/文字/描边/强调色）+ `body::before` 网格底纹，深浅两套都写在 body 上（`body[data-ds-dark-theme]` 覆盖深色），不碰几何；导入即用。
 - 兼容：接口契约断言已更新到 0.4.1-alpha.2（`knownGood` 55 个，本次样本 9 个全过），`tests/update-compat.mjs --write` 写回 compat.json / README 验证矩阵 / social card。
 - 真机验证：独立 `DSH_HOME` 的开发实例（3081）用本机 DSH **0.4.0-rc.1** 起实例，`tests/visual-probe.mjs --open-settings --sel .dshCc_row --shot` 通过：设置 → 通用 的行「自定义 CSS custom.css 拾取元素 查找 更多操作」正常渲染，行内状态「已保存」（宿主 list/read 接口正常）。`runtimeVerified` 增加 0.4.0-rc.1。
-- CI 修复：**Visual 工作流自 2026-11 起一直红**——`npm install -g @deepseek-ai/dsh` 在 GitHub runner 上被解析成 `@*`，而 DSH 只发预发布版（semver 的 `*` 不匹配预发布）→ `ETARGET No matching version found for @deepseek-ai/dsh@*`。改为 `@deepseek-ai/dsh@latest`（直接取 dist-tags.latest 指向的具体版本），并打印 npm 版本与 registry。CI（push）与「DSH 换代检查」工作流一直正常。
+- CI 修复：**Visual 工作流自 2026-11 起一直红**——`npm install -g @deepseek-ai/dsh` 在 GitHub runner 上被解析成 `@*`，而 DSH 只发预发布版（semver 的 `*` 不匹配预发布）→ `ETARGET No matching version found for @deepseek-ai/dsh@*`。改为 `@deepseek-ai/dsh@latest`（直接取 dist-tags.latest 指向的具体版本），并打印 npm 版本与 registry。CI（push）与「DSH 换代检查」工作流一直正常。visual-probe 也适配了 0.4 的两处 UI 变化：0.4.0-rc.2 首启的 Preview Notice 没有 role=dialog（改为按可见的 Continue 主按钮定位并点掉；关弹窗前等 1.8s 防竞态）、侧栏有两个「更多/More」时取最靠下的那个（顶部那个是插件菜单，底部才含设置）。
 - 下一步：发版（tag v0.14.0 → npm publish --provenance）；预览块待拍板项见 docs/preview-v4.md §15。
 
 ## 0.13.1 — 宿主文件接口在 DSH 0.2.2 上全员 503 的修复
