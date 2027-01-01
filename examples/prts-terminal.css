@@ -626,6 +626,18 @@ html body [class$="_selector"]:hover, html body [class*="_selector "]:hover,
 html body [class$="_selector"]:focus-visible, html body [class*="_selector "]:focus-visible {
   border-color: var(--dsh-prts-accent) !important;
 }
+/* SettingsForm/ModelSelect 的模型下拉触发器（官方 button .xxx_select）：原为 surface-3 灰底 + weight400；
+ * 归一到与 _selector 同一套 PRTS 选择框：surface 底 + 1px PRTS 线 + 方角 + 600，hover/focus 转 accent 边。 */
+html body button[class$="_select"], html body button[class*="_select "] {
+  border: 1px solid var(--dsh-prts-line) !important;
+  border-radius: 0 !important;
+  background-color: var(--dsh-prts-surface) !important;
+  font-weight: 600 !important;
+}
+html body button[class$="_select"]:hover:not(:disabled), html body button[class*="_select "]:hover:not(:disabled),
+html body button[class$="_select"]:focus-visible, html body button[class*="_select "]:focus-visible {
+  border-color: var(--dsh-prts-accent) !important;
+}
 /* 菜单项 / 列表选项：PRTS .ak-menu__item —— hover/focus 淡底 + 左侧 2px accent 条；选中项 accent 字 + 竖条。
  * 竖条用 inset box-shadow 画，不改内边距/宽度，避免菜单跳动。 */
 html body [role="menu"] [role="menuitem"]:hover,
@@ -870,6 +882,10 @@ html body button[class$="_addModelButton"], html body button[class*="_addModelBu
 html body button[class$="_addButton"], html body button[class*="_addButton "],
 html body button[class$="_creatorButton"], html body button[class*="_creatorButton "],
 html body button[class$="_helpButton"], html body button[class*="_helpButton "] {
+  font-weight: 600 !important;
+}
+/* SettingsForm 的保存按钮（官方 .xxx_save）：font:inherit 把字重降回 400，统一到 PRTS 按钮 600。 */
+html body button[class$="_save"], html body button[class*="_save "] {
   font-weight: 600 !important;
 }
 /* 辅助模型的下拉触发器（自动/默认）：和原生 _selector 同一套 surface 底 + 1px PRTS 线 + 方角 + 600 字重；hover 转 accent 边 */
