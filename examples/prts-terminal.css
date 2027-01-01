@@ -8,13 +8,14 @@
  * 再加 23 个 --dsw-specific-*（侧栏/菜单/气泡/输入框/向导）。
  * 配色：终端深色 #0f0f10 / #1a1b1c / 青 #18d1ff；档案浅色 #f5f5f5 / #ffffff / 深青 #0098dc（PRTS 的 --ak-accent）。
  *
- * ═══ 三条做法（和 acrylic.css 同源，改之前先读）═══
- * 1) 只改令牌：把 DSH 的 --dsw-* 重新指向 PRTS 语义令牌，不逐个控件覆盖、不碰几何。
+ * ═══ 四条做法（和 acrylic.css 同源，改之前先读）═══
+ * 1) 令牌优先：把 DSH 的 --dsw-* 重新指向 PRTS 语义令牌（§1–§5）；不靠逐个控件覆盖，整片界面先跟着变。
  * 2) 深浅两套都写在 body 上；选择器必须写 `html body, html body[data-ds-dark-theme]` ——
  *    DSH 0.4 把背景类令牌定义在 html body（特异性 0,1,2），只写 body 会输。
- * 3) 形状也按 PRTS：按钮/面板方角（radius 0/2px）+ 600 字重按钮（prts-design components/button.css：--ak-radius: 0、
- *    1px 描边、600 字重）；不改字号/内边距/布局。唯一画出来的是 body::before 的网格底纹（fixed、z-index:-1、
- *    pointer-events:none），用 PRTS 的 --ak-grid-color 取值。
+ * 3) 形状与组件也按 PRTS：按钮/面板方角（radius 0/2px）+ 600 字重按钮；§8 侧栏恒为终端深色 chrome（变量挂在 display:contents 的插槽上、外观画到它的直接子元素）；
+ *    §9 给输入/对话框/菜单/列表/输入区/代码块/表格加 1px 描边与 accent 顶线；§10 用稳定钩子（role / aria-* / data-slot，必要时才用类名后缀）做组件级覆盖：
+ *    链接、开关、页签/导航、键帽、标题与 hero 标题、hr、复选/单选、标签/徽标、卡片、外观选择卡、下拉触发器、菜单项/列表选项。只改外观，不改字号/内边距/布局。
+ * 4) 终端底纹在 body::before 画（fixed、z-index:-1、pointer-events:none），取 PRTS 的 --ak-grid-color。生成器在 Temp/prts-src/gen-theme.mjs，改生成器后重跑，不手改产物。
  * ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── §1  PRTS 语义调色板（取自 prts-design tokens.css 的 2b 亮 / 2c 暗，解析后写死；浅色默认、深色覆盖） ── */
@@ -353,6 +354,9 @@ html body [role="button"] {
 }
 
 /* ── §8  PRTS 终端 chrome：侧栏恒为深色终端（PRTS 页眉/侧栏在亮色下也吃终端配色） ── */
+/* DSH 0.4 实测：data-slot="sidebar" 是 display:contents 的插槽，直接往插槽上画背景/边框不会渲染；
+ * 真正上色的是它唯一的直接子元素（.xxx_root，背景取 --dsw-specific-sidebar-fill）。
+ * 因此变量挂在插槽上（沿继承传给整棵子树），外观同时落到直接子元素。 */
 [data-slot="sidebar"] {
   --dsw-alias-bg-base: #0f0f10;
   --dsw-alias-bg-layer-1: #1a1b1c;
@@ -360,6 +364,16 @@ html body [role="button"] {
   --dsw-alias-bg-layer-3: #2d2e30;
   --dsw-alias-bg-module-platform: #1a1b1c;
   --dsw-alias-settings-card-fill: #1a1b1c;
+  --dsw-specific-sidebar-fill: #0f0f10;
+  --dsw-specific-sidebar-glass-fill: #0f0f10;
+  --dsw-specific-sidebar-glass-hover: #1a1b1c;
+  --dsw-specific-sidebar-glass-collapsed-fill: #1a1b1c;
+  --dsw-specific-sidebar-glass-collapsed-hover: #232425;
+  --dsw-specific-sidebar-tint: #0f0f10;
+  --dsw-specific-sidebar-wash-top: #0f0f10;
+  --dsw-specific-sidebar-wash-bottom: #0f0f10;
+  --dsw-specific-sidebar-nav-item-active: rgba(24, 209, 255, 0.12);
+  --dsw-specific-sidebar-nav-item-active-accent: #18d1ff;
   --dsw-alias-label-primary: #f0f0f0;
   --dsw-alias-label-secondary: #c9c9c9;
   --dsw-alias-label-tertiary: #8d8d8d;
@@ -370,7 +384,10 @@ html body [role="button"] {
   --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.06);
   --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.11);
   --dsw-alias-brand-primary: #18d1ff;
-  background-color: #0f0f10;
+  color: #f0f0f0;
+}
+[data-slot="sidebar"] > * {
+  background-color: #0f0f10 !important;
   color: #f0f0f0;
   border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -400,11 +417,18 @@ html body select:focus {
 }
 html body [role="dialog"],
 html body [role="menu"],
+html body [role="listbox"],
 html body [data-slot="conversation.composer.bar"],
 html body [data-slot="conversation.hero.frame"] {
   border: 1px solid var(--dsh-prts-line-strong) !important;
   border-radius: 2px !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+/* 浮层顶线：PRTS .ak-popover / .ak-card--accent-top 的 2px accent 条，让对话框、菜单、下拉列表一眼可辨 */
+html body [role="dialog"],
+html body [role="menu"],
+html body [role="listbox"] {
+  border-top: 2px solid var(--dsh-prts-accent) !important;
 }
 html body pre,
 html body code {
@@ -430,4 +454,127 @@ html body ::-webkit-scrollbar-thumb {
 }
 html body ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* ── §10  组件级覆盖（按 PRTS components/*.css 的规格；钩子优先 role/aria/data-slot，类名后缀随 DSH 版本变） ── */
+/* 链接 */
+html body a { color: var(--dsh-prts-link); }
+html body a:hover { color: var(--dsh-prts-link-hover); }
+/* 开关：方角轨道 + PRTS 强调色/中性色（[role="switch"] 是稳定钩子） */
+html body [role="switch"] {
+  border-radius: 0 !important;
+  border: 1px solid var(--dsh-prts-line-strong) !important;
+  background-color: var(--dsh-prts-inset) !important;
+}
+html body [role="switch"][aria-checked="true"] {
+  background-color: var(--dsh-prts-accent) !important;
+  border-color: var(--dsh-prts-accent) !important;
+}
+/* 页签 / 导航选中：左侧 3px 青色竖条 + 淡青底（PRTS 当前项） */
+html body [role="tab"][aria-selected="true"] {
+  border-bottom: 2px solid var(--dsh-prts-accent) !important;
+  color: var(--dsh-prts-fg) !important;
+}
+html body [aria-current="page"],
+html body [aria-current="true"] {
+  box-shadow: inset 3px 0 0 0 var(--dsh-prts-accent);
+}
+html body [class*="_navCell"][aria-current],
+html body [class*="_navCell"][aria-selected="true"] {
+  background-color: var(--dsh-prts-accent-subtle) !important;
+}
+/* 键盘键帽 / 代码行内 */
+html body kbd {
+  border-radius: 0 !important;
+  border: 1px solid var(--dsh-prts-line-strong) !important;
+  background: var(--dsh-prts-inset) !important;
+  color: var(--dsh-prts-fg-2) !important;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !important;
+}
+/* 标题：PRTS 展示字（拉丁）+ 粗体（含主界面 hero 标题 _headline） */
+html body h1, html body h2, html body h3,
+html body [class$="_headline"], html body [class*="_headline "] {
+  font-family: "Novecento Sans Wide", "Bender", "Oswald", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-weight: 700 !important; /* DSH 的 .xxx_title/.xxx_groupTitle（0,1,0）会压过 html body h2（0,0,3），字重必须重要 */
+  letter-spacing: -0.01em;
+}
+html body hr { border: 0; border-top: 1px solid var(--dsh-prts-line) !important; }
+/* 开关里的滑块 / 复选框：方角 */
+html body [role="switch"] > *,
+html body input[type="checkbox"], html body input[type="radio"] {
+  border-radius: 0 !important;
+}
+/* 复选 / 单选：原生控件跟随 PRTS 强调色 */
+html body input[type="checkbox"], html body input[type="radio"] {
+  accent-color: var(--dsh-prts-accent);
+}
+/* 标签 / 徽标：PRTS .ak-tag 方角 + 600 字重；预览版 = accent-soft，插件的 CSS 徽标 = 中性 surface-3 */
+html body [class$="_previewBadge"], html body [class*="_previewBadge "],
+html body .dshUi_badge {
+  border-radius: 0 !important;
+  font-weight: 600 !important;
+}
+html body [class$="_previewBadge"], html body [class*="_previewBadge "] {
+  background-color: var(--dsh-prts-accent-subtle) !important;
+  border: 1px solid var(--dsh-prts-line-accent) !important;
+  color: var(--dsh-prts-accent) !important;
+}
+html body .dshUi_badge {
+  background-color: var(--dsh-prts-surface-3) !important;
+  border-color: transparent !important;
+  color: var(--dsh-prts-fg-2) !important;
+}
+/* 卡片 / 设置卡片：PRTS .ak-card（surface 底、方角、描边）+ .ak-card--accent-top 的 2px accent 顶线 */
+html body [class$="_card"], html body [class*="_card "] {
+  background-color: var(--dsh-prts-surface) !important;
+  border-color: var(--dsh-prts-line-strong) !important;
+  border-top: 2px solid var(--dsh-prts-accent) !important;
+  border-radius: 2px !important;
+}
+/* 外观选择卡：PRTS 选中态 = accent 描边 + 内描边 + 左上 10px 三角标（.ak-card--selected / .ak-chip[aria-pressed="true"]） */
+html body [class$="_themeCube"], html body [class*="_themeCube "] {
+  position: relative;
+  border-color: var(--dsh-prts-line) !important;
+}
+html body [class$="_themeCube"][aria-pressed="true"],
+html body [class*="_themeCube "][aria-pressed="true"] {
+  border-color: var(--dsh-prts-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--dsh-prts-accent) !important;
+}
+html body [class$="_themeCube"][aria-pressed="true"]::before,
+html body [class*="_themeCube "][aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-style: solid;
+  border-width: 10px 10px 0 0;
+  border-color: var(--dsh-prts-accent) transparent transparent transparent;
+}
+/* DSH 原生下拉触发器（语言/权限/排队等 .xxx_selector）：无边框文字 → PRTS 输入框（surface 底、1px 描边、方角、hover/focus accent 边） */
+html body [class$="_selector"], html body [class*="_selector "] {
+  border: 1px solid var(--dsh-prts-line) !important;
+  border-radius: 0 !important;
+  background-color: var(--dsh-prts-surface) !important;
+}
+html body [class$="_selector"]:hover, html body [class*="_selector "]:hover,
+html body [class$="_selector"]:focus-visible, html body [class*="_selector "]:focus-visible {
+  border-color: var(--dsh-prts-accent) !important;
+}
+/* 菜单项 / 列表选项：PRTS .ak-menu__item —— hover/focus 淡底 + 左侧 2px accent 条；选中项 accent 字 + 竖条。
+ * 竖条用 inset box-shadow 画，不改内边距/宽度，避免菜单跳动。 */
+html body [role="menu"] [role="menuitem"]:hover,
+html body [role="menu"] [role="menuitem"]:focus-visible,
+html body [role="listbox"] [role="option"]:hover,
+html body [role="listbox"] [role="option"]:focus-visible {
+  background-color: var(--dsh-prts-hover) !important;
+  box-shadow: inset 2px 0 0 0 var(--dsh-prts-accent);
+}
+html body [role="menu"] [role="menuitem"][class$="_selected"],
+html body [role="menu"] [role="menuitem"][class*="_selected "],
+html body [role="menu"] [role="menuitem"][aria-checked="true"],
+html body [role="menu"] [role="menuitem"][aria-selected="true"],
+html body [role="listbox"] [role="option"][aria-selected="true"] {
+  color: var(--dsh-prts-accent) !important;
+  box-shadow: inset 2px 0 0 0 var(--dsh-prts-accent);
 }
