@@ -32,7 +32,7 @@
 
 - `lib/index.js`：host 侧（文件 API、设置 schema、注入）。
 - `lib/client.js`：全部界面（约 1.25 万行，浏览器侧，**没有构建**，`ROW_CSS` 是拼起来的样式数组）。
-- 插件管理页顶层的「官方组件预览」：`plugins.tab` id `custom-css-component-preview`（order 30、locale `custom-css`、label `pv.tab`）→ `ComponentPreviewTab` / `OfficialPreviewGallery`；插件详情页只保留 `custom-css-wallpaper`（order 20）与 `custom-css-wallpaper-settings`（order 21）两个 `plugins.detail.section`。样本不 import 官方 React 模块，只用官方 CSS Module 类名 + DOM/ARIA 结构；类名前缀从 CSSOM 后缀解析、回退 DSH 0.4.0-rc.1 表。改 `lib/client.js` 后重启 dev 3081。
+- 插件详情页「设置」里的二级分页：`plugins.detail.section` 只注册一个 `custom-css-tabs`（order 20）→ `CustomCssTabsSection`，内部用 `ui.segments` 切换「自定义壁纸 / 壁纸设置 / 官方组件预览」三页（默认壁纸，一次只显示一页，对齐费用计量插件的内部分页）。不再注册 `plugins.tab`、`custom-css-wallpaper`、`custom-css-wallpaper-settings`。画廊仍是 `OfficialPreviewGallery`（21 个样本，不 import 官方 React 模块，只用官方 CSS Module 类名 + DOM/ARIA 结构；类名前缀从 CSSOM 后缀解析、回退 DSH 0.4.0-rc.1 表）。改 `lib/client.js` 后重启 dev 3081。
 - PRTS §3 `--dsw-specific-sidebar-nav-item-active-accent` 是 QuestionComposer 推荐徽标的底色（不是文字色），必须映射 accent-subtle；若映射为 accent，会与徽标文字色 `--dsw-alias-button-info-fill`（同为 accent）重合，只显示纯色方块、看不到「推荐」。
 - `shared/`：随包发布的样式基座，`shared/sync.mjs --check` 会核对源块与产物是否一致。
 - `tests/`：三套冒烟 + 八个审计 + `visual-probe.mjs`（CDP 真机探针）。

@@ -961,35 +961,19 @@ async function main() {
   assert.deepStrictEqual([...host.mod.inject], ['slots'], 'exports.inject must declare the slots service');
 
   assert.deepStrictEqual(
-    host.waits, ['settings.general.item', 'plugins.detail.section', 'plugins.detail.section', 'plugins.tab'],
-    'apply waits for the General item, two detail sections and the plugins top-level tab seat',
+    host.waits, ['settings.general.item', 'plugins.detail.section'],
+    'apply waits for the General item and one detail section carrying the in-page pagination',
   );
-  assert.strictEqual(host.registrations.length, 4, 'apply registers the row, two sections and one plugins.tab entry');
+  assert.strictEqual(host.registrations.length, 2, 'apply registers the row and one tabbed detail section');
   assert.strictEqual(host.registrations[0].options.id, 'custom-css');
   assert.strictEqual(host.registrations[0].options.order, 12, 'order 12 sits below Appearance (10) and Font size (11)');
   assert.strictEqual(host.registrations[0].options.registrant, 'dsh-custom-css');
   assert.strictEqual(typeof host.registrations[0].component, 'function', 'the registered row must be a component');
-  assert.strictEqual(host.registrations[1].options.id, 'custom-css-wallpaper');
+  assert.strictEqual(host.registrations[1].options.name, 'plugins.detail.section', 'the pagination lives inside the plugin detail page, not a top-level plugins.tab');
+  assert.strictEqual(host.registrations[1].options.id, 'custom-css-tabs');
+  assert.strictEqual(host.registrations[1].options.order, 20);
   assert.strictEqual(host.registrations[1].options.registrant, 'dsh-custom-css');
-  assert.strictEqual(typeof host.registrations[1].component, 'function', 'the wallpaper section must be a component');
-  assert.strictEqual(host.registrations[2].options.id, 'custom-css-wallpaper-settings');
-  assert.strictEqual(host.registrations[2].options.registrant, 'dsh-custom-css');
-  assert.strictEqual(typeof host.registrations[2].component, 'function', 'the settings section must be a component');
-  assert.strictEqual(host.registrations[3].options.name, 'plugins.tab', 'the preview is a plugins top-level tab, not a detail section');
-  assert.strictEqual(host.registrations[3].options.id, 'custom-css-component-preview');
-  assert.strictEqual(host.registrations[3].options.order, 30, 'the preview tab sits after the Installed tab');
-  assert.strictEqual(host.registrations[3].options.locale, 'custom-css', 'the tab label is localized under the plugin namespace');
-  assert.strictEqual(typeof host.registrations[3].options.label, 'function', 'the plugins.tab label is resolved through the locale');
-  assert.strictEqual(host.registrations[3].options.label(), '官方组件预览');
-  assert.strictEqual(host.registrations[3].options.registrant, 'dsh-custom-css');
-  assert.strictEqual(typeof host.registrations[3].component, 'function', 'the preview tab must be a component');
-  // The page reads 「壁纸 → 壁纸设置 → 官方组件预览」, which is an order contract between sections and
-  // nothing else: the seat sorts by order, and equal orders would leave the reading order to
-  // registration timing.
-  assert.ok(
-    host.registrations[2].options.order > host.registrations[1].options.order,
-    'the settings section sits below the wallpaper section on the page',
-  );
+  assert.strictEqual(typeof host.registrations[1].component, 'function', 'the tabbed section must be a component');
 
   assert.ok(host.userStyle(), 'the active host sheet is applied on load, without opening settings');
   assert.strictEqual(host.userStyle().textContent, HOST_SHEET);
@@ -1133,7 +1117,7 @@ async function main() {
         throw new Error('unexpected request: ' + url);
       },
     });
-    assert.strictEqual(healthySeat.registrations.length, 4, 'a live seat registers the row, two detail sections and the preview tab');
+    assert.strictEqual(healthySeat.registrations.length, 2, 'a live seat registers the row and the tabbed detail section');
     assert.strictEqual(healthySeat.registrations[0].options.id, 'custom-css', 'the row keeps its seat id');
     assert.ok(
       healthySeat.timers.every(entry => entry.ms !== 3000 || entry.cancelled),
@@ -7087,8 +7071,24 @@ const injected = { textContent: ownSheet };
     // 设置里的那一行：默认值就是这份名单，改完写回 settings.json.css。
     await settle();
     hookIndex = 0;
+    hookSlots.length = 0;
     renderedText.length = 0;
-    const settingsSection = excludeHost.registrations[2].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+    const excludeTabs = excludeHost.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+    const findTabButton = (node, label) => {
+      if (node === null || typeof node !== 'object') return null;
+      if (node.type === 'button' && (node.children ?? []).join('') === label) return node;
+      for (const child of node.children ?? []) {
+        const hit = findTabButton(child, label);
+        if (hit !== null) return hit;
+      }
+      return null;
+    };
+    const excludeSettingsTab = findTabButton(excludeTabs, '壁纸设置');
+    assert.ok(excludeSettingsTab !== undefined, 'the tabbed section offers the 壁纸设置 page');
+    hookIndex = 0;
+    excludeSettingsTab.props.onClick();
+    hookIndex = 0;
+    const settingsSection = excludeHost.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
     // 这一节把正文包在 <SettingsPanel /> 里 —— 那是「函数类型」的子节点，假 React 不会自动渲染它，
     // 得手动展开一次（和壁纸面板的测试同一个做法），否则只能看到标题、徽标与描述。
     // 只展开那一个包着正文的组件（SettingsPanel），不要递归展开所有函数节点 —— 展开每个
@@ -8242,7 +8242,7 @@ const injected = { textContent: ownSheet };
     fetchImpl: async () => { throw new Error('no route'); },
     stored: new Map([['dsh-custom-css:wallpaper', JSON.stringify({ image: 'https://example.test/a.png', fit: 'cover', transparent: 30, brightness: 0 })]]),
   });
-  assert.strictEqual(paper.registrations.length, 4, 'a Host that answers nothing still registers every seat');
+  assert.strictEqual(paper.registrations.length, 2, 'a Host that answers nothing still registers every seat');
   const paperSheet = paper.styleTags.find(element => element.id === 'dsh-custom-css-wallpaper-style');
   assert.ok(paperSheet !== undefined, 'the wallpaper sheet is installed from the browser copy');
   assert.ok(
@@ -8337,13 +8337,16 @@ const injected = { textContent: ownSheet };
   //    the check is on the real subject rather than on a registration of ours.
   hookIndex = 0;
   const mine = uploader.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
-  assert.ok(mine !== null && mine !== undefined, 'this plugin\'s own page shows the wallpaper section');
+  assert.ok(mine !== null && mine !== undefined, 'this plugin\'s own page shows the tabbed section');
   // The seat's contract is that an entry draws its OWN section chrome, and the official section it
   // is modelled on has three parts: a 14px/500 title, a description line, and the facts list.
   // Asserted on the rendered tree, because "the section exists" is not "the section says anything".
   assert.strictEqual(mine.type, 'section', 'the contribution is a section element');
-  assert.strictEqual(mine.props['data-dsh-wallpaper'], 'section', 'carrying this plugin\'s own marker');
-  assert.strictEqual(mine.props['aria-label'], '自定义壁纸', 'and a name a landmark reader can announce');
+  assert.strictEqual(mine.props['data-dsh-wallpaper'], 'tabs', 'carrying this plugin\'s own marker');
+  assert.strictEqual(mine.props['aria-label'], '插件内容分页', 'and a name a landmark reader can announce');
+  const tabLabels = allNodes(mine, 'button').filter(node => String(node.props?.className ?? '') === 'dshUi_segment').map(node => (node.children ?? []).join(''));
+  assert.deepStrictEqual(tabLabels, ['自定义壁纸', '壁纸设置', '官方组件预览'], 'the section tabs name the three pages in order');
+  assert.strictEqual(mine.props['data-dsh-active'], undefined, 'no extra state marker is needed on the root');
   /**
    * Every string in a rendered subtree. The fake React keeps text in `children`, not in
    * `props.children`, so the copy a user reads is collected by walking that list — an assertion
@@ -8535,11 +8538,11 @@ const injected = { textContent: ownSheet };
       throw new Error('unexpected request: ' + url);
     },
   });
-  assert.strictEqual(noManager.registrations.length, 4, 'a composition without a plugin manager still gets every seat');
+  assert.strictEqual(noManager.registrations.length, 2, 'a composition without a plugin manager still gets every seat');
   assert.deepStrictEqual(
     noManager.registrations.map(entry => entry.options.id).sort(),
-    ['custom-css', 'custom-css-component-preview', 'custom-css-wallpaper', 'custom-css-wallpaper-settings'],
-    'and all four are the seats this plugin registers',
+    ['custom-css', 'custom-css-tabs'],
+    'and both are the seats this plugin registers',
   );
 
   // --- 23. plugin settings --------------------------------------------------
@@ -8862,7 +8865,13 @@ const injected = { textContent: ownSheet };
   });
   hookIndex = 0;
   hookSlots.length = 0;
-  const kitSection = kitBoot.registrations[2].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+  const kitTabs = kitBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+  const kitSettingsTab = allNodes(kitTabs, 'button').find(node => (node.children ?? []).join('') === '壁纸设置');
+  assert.ok(kitSettingsTab !== undefined, 'the tabbed detail section offers a 壁纸设置 page');
+  hookIndex = 0;
+  kitSettingsTab.props.onClick();
+  hookIndex = 0;
+  const kitSection = kitBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
   const kitButtons = allNodes(kitSection, 'button');
   assert.ok(kitButtons.length > 0, 'the section renders buttons');
   // Every button in the panel is kit-built: either the button (`dshUi_button`), the switch, or
@@ -8967,7 +8976,7 @@ const injected = { textContent: ownSheet };
   });
   hookIndex = 0;
   renderedText.length = 0;
-  const settingsSection = dataBoot.registrations[2].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+  const settingsSection = dataBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
   assert.ok(settingsSection !== null, 'the settings section renders for its own page');
 
   // ⚠ The data group's own markup is asserted against the SOURCE, and the reason is a measured
