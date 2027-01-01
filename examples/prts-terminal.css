@@ -1,94 +1,323 @@
-/* dsh-custom-css 示例皮肤 —— PRTS 终端（方舟资源库配色）
+/* dsh-custom-css 示例皮肤 —— PRTS 终端（方舟资源库 · 全覆盖版）
  * ══════════════════════════════════════════════════════════════════════════
  * 怎么用：设置 → 通用 → 自定义 CSS → 「导入」选这个文件。
  *
- * 配色来自最新项目「方舟资源库」的 PRTS 终端 × 档案库双主题（--ak-* 令牌）：
- *   终端深色：#0f0f10 画布 / #1a1b1c 面板 / #232425 / #2d2e30 层 / 青 #18d1ff 强调 / 琥珀 #ffd800 标识
- *   档案浅色：#f5f5f5 画布 / #ffffff 面板 / #ebebeb / #d2d2d2 层 / 深青 #0b83b8 强调
- * 只搬运配色，不带它的字体栈与布局；DSH 自己的字号/圆角/控件规格原样保留。
+ * 这是「全覆盖」皮肤：把 DSH 的 135 个 --dsw-alias-* 语义令牌（背景/表面、文本、描边、交互状态、
+ * 按钮、卡片/浮层/提示、代码/Markdown/diff、状态色、滚动条、JSON 树、插画/图表）全部重定向到
+ * PRTS Design（@mooncellwiki/prts-design-css v0.1.41，资源库 vendor 的同一份源码）的语义令牌，
+ * 再加 23 个 --dsw-specific-*（侧栏/菜单/气泡/输入框/向导）。
+ * 配色：终端深色 #0f0f10 / #1a1b1c / 青 #18d1ff；档案浅色 #f5f5f5 / #ffffff / 深青 #0098dc（PRTS 的 --ak-accent）。
  *
  * ═══ 三条做法（和 acrylic.css 同源，改之前先读）═══
- * 1) 只改令牌：把 DSH 的 --dsw-alias-* 重新指向 PRTS 调色板，不逐个控件覆盖。
- * 2) 深浅两套都写在 body 上：DSH 的深色令牌定义在 body[data-ds-dark-theme]（特异性 0,1,1），
- *    只写 body 会在深色下输掉 —— 所以选择器必须写成 `body, body[data-ds-dark-theme]`。
- * 3) 不碰几何：不改圆角、字号、内边距；唯一画出来的是 body::before 的网格底纹（fixed、z-index:-1、
- *    pointer-events:none），它在所有内容之后。
+ * 1) 只改令牌：把 DSH 的 --dsw-* 重新指向 PRTS 语义令牌，不逐个控件覆盖、不碰几何。
+ * 2) 深浅两套都写在 body 上；选择器必须写 `html body, html body[data-ds-dark-theme]` ——
+ *    DSH 0.4 把背景类令牌定义在 html body（特异性 0,1,2），只写 body 会输。
+ * 3) 不碰几何：不改圆角/字号/内边距；唯一画出来的是 body::before 的网格底纹（fixed、z-index:-1、
+ *    pointer-events:none），用 PRTS 的 --ak-grid-color 取值。
  * ══════════════════════════════════════════════════════════════════════════ */
 
-/* ── §1  PRTS 调色板（浅色为默认，深色在下面的钩子里覆盖） ─────────────── */
+/* ── §1  PRTS 语义调色板（取自 prts-design tokens.css 的 2b 亮 / 2c 暗，解析后写死；浅色默认、深色覆盖） ── */
 html body {
   --dsh-prts-canvas: #f5f5f5;
   --dsh-prts-surface: #ffffff;
-  --dsh-prts-layer-2: #ebebeb;
-  --dsh-prts-layer-3: #d2d2d2;
+  --dsh-prts-surface-2: #f5f5f5;
+  --dsh-prts-surface-3: #ebebeb;
   --dsh-prts-inset: #eef0f1;
-  --dsh-prts-text: #1d1f20;
-  --dsh-prts-dim: #454647;
-  --dsh-prts-muted: #626262;
-  --dsh-prts-line: rgba(15, 15, 16, 0.14);
-  --dsh-prts-line-soft: rgba(15, 15, 16, 0.07);
-  --dsh-prts-accent: #0b83b8;
-  --dsh-prts-accent-soft: rgba(0, 140, 200, 0.10);
-  --dsh-prts-grid: rgba(20, 90, 120, 0.055);
-  --dsh-prts-glow: rgba(0, 152, 220, 0.09);
-  --dsh-prts-amber: #b27300;
+  --dsh-prts-hover: rgba(0, 0, 0, 0.05);
+  --dsh-prts-active: rgba(0, 0, 0, 0.09);
+  --dsh-prts-overlay: rgba(15, 15, 16, 0.6);
+  --dsh-prts-fg: #1d1f20;
+  --dsh-prts-fg-2: #454647;
+  --dsh-prts-fg-3: #626262;
+  --dsh-prts-fg-4: #8d8d8d;
+  --dsh-prts-fg-off: #b1b1b1;
+  --dsh-prts-fg-inverse: #ffffff;
+  --dsh-prts-line: #d9dbdc;
+  --dsh-prts-line-strong: #b1b1b1;
+  --dsh-prts-line-subtle: #e8eaeb;
+  --dsh-prts-line-accent: #0098dc;
+  --dsh-prts-accent: #0098dc;
+  --dsh-prts-accent-hover: #0075a9;
+  --dsh-prts-accent-fg: #ffffff;
+  --dsh-prts-accent-subtle: rgba(0, 152, 220, 0.10);
+  --dsh-prts-accent-muted: rgba(0, 152, 220, 0.28);
+  --dsh-prts-accent-2: #ffd800;
+  --dsh-prts-accent-2-fg: #1d1f20;
+  --dsh-prts-link: #0072a8;
+  --dsh-prts-link-hover: #005a82;
+  --dsh-prts-focus: #0098dc;
+  --dsh-prts-selection: rgba(0, 152, 220, 0.25);
+  --dsh-prts-mark-bg: rgba(0, 152, 220, 0.14);
+  --dsh-prts-info: #0072a8;
+  --dsh-prts-info-bg: rgba(0, 152, 220, 0.10);
+  --dsh-prts-success: #1f8f5f;
+  --dsh-prts-success-bg: rgba(47, 172, 120, 0.12);
+  --dsh-prts-warning: #b86f00;
+  --dsh-prts-warning-bg: rgba(244, 152, 0, 0.14);
+  --dsh-prts-danger: #c8102e;
+  --dsh-prts-danger-bg: rgba(200, 42, 54, 0.10);
+  --dsh-prts-grid: rgba(0,0,0,.06);
+  --dsh-prts-scrollbar: #c4c6c8;
+  --dsh-prts-bg-canvas-pair: #ffffff;
 }
 
 html body[data-ds-dark-theme] {
   --dsh-prts-canvas: #0f0f10;
   --dsh-prts-surface: #1a1b1c;
-  --dsh-prts-layer-2: #232425;
-  --dsh-prts-layer-3: #2d2e30;
+  --dsh-prts-surface-2: #232425;
+  --dsh-prts-surface-3: #2d2e30;
   --dsh-prts-inset: #141516;
-  --dsh-prts-text: #f2f4f6;
-  --dsh-prts-dim: #b1b1b1;
-  --dsh-prts-muted: #8d8d8d;
-  --dsh-prts-line: rgba(255, 255, 255, 0.12);
-  --dsh-prts-line-soft: rgba(255, 255, 255, 0.07);
+  --dsh-prts-hover: rgba(255, 255, 255, 0.06);
+  --dsh-prts-active: rgba(255, 255, 255, 0.11);
+  --dsh-prts-overlay: rgba(0, 0, 0, 0.7);
+  --dsh-prts-fg: #f0f0f0;
+  --dsh-prts-fg-2: #c9c9c9;
+  --dsh-prts-fg-3: #8d8d8d;
+  --dsh-prts-fg-4: #6f7071;
+  --dsh-prts-fg-off: #4a4b4c;
+  --dsh-prts-fg-inverse: #181818;
+  --dsh-prts-line: #2f3133;
+  --dsh-prts-line-strong: #4a4c4f;
+  --dsh-prts-line-subtle: #262729;
+  --dsh-prts-line-accent: #18d1ff;
   --dsh-prts-accent: #18d1ff;
-  --dsh-prts-accent-soft: rgba(24, 209, 255, 0.12);
-  --dsh-prts-grid: rgba(126, 229, 255, 0.055);
-  --dsh-prts-glow: rgba(24, 209, 255, 0.10);
-  --dsh-prts-amber: #ffd800;
+  --dsh-prts-accent-hover: #7ee5ff;
+  --dsh-prts-accent-fg: #000000;
+  --dsh-prts-accent-subtle: rgba(24, 209, 255, 0.10);
+  --dsh-prts-accent-muted: rgba(24, 209, 255, 0.30);
+  --dsh-prts-accent-2: #ffd800;
+  --dsh-prts-accent-2-fg: #000000;
+  --dsh-prts-link: #5ddcff;
+  --dsh-prts-link-hover: #7ee5ff;
+  --dsh-prts-focus: #18d1ff;
+  --dsh-prts-selection: rgba(24, 209, 255, 0.28);
+  --dsh-prts-mark-bg: rgba(24, 209, 255, 0.20);
+  --dsh-prts-info: #5ddcff;
+  --dsh-prts-info-bg: rgba(24, 209, 255, 0.10);
+  --dsh-prts-success: #4fd18f;
+  --dsh-prts-success-bg: rgba(47, 172, 120, 0.14);
+  --dsh-prts-warning: #ffb340;
+  --dsh-prts-warning-bg: rgba(244, 152, 0, 0.14);
+  --dsh-prts-danger: #ff5c5c;
+  --dsh-prts-danger-bg: rgba(216, 60, 60, 0.14);
+  --dsh-prts-grid: rgba(255,255,255,.05);
+  --dsh-prts-scrollbar: #3b3d40;
+  --dsh-prts-bg-canvas-pair: #0f0f10;
 }
 
-/* ── §2  令牌映射：把 DSH 的表面/文字/描边/强调色指到 PRTS 调色板 ──────── */
+/* ── §2  DSH 别名令牌 → PRTS（135 个全覆盖） ─────────────────────────────── */
 html body,
 html body[data-ds-dark-theme] {
+  /* 背景 / 表面 */
   --dsw-alias-bg-base: var(--dsh-prts-canvas);
   --dsw-alias-bg-layer-1: var(--dsh-prts-surface);
-  --dsw-alias-bg-layer-2: var(--dsh-prts-layer-2);
-  --dsw-alias-bg-layer-3: var(--dsh-prts-layer-3);
+  --dsw-alias-bg-layer-2: var(--dsh-prts-surface-2);
+  --dsw-alias-bg-layer-3: var(--dsh-prts-surface-3);
+  --dsw-alias-bg-inset: var(--dsh-prts-inset);
+  --dsw-alias-bg-document-preview: var(--dsh-prts-inset);
+  --dsw-alias-bg-document-selection: var(--dsh-prts-accent-subtle);
+  --dsw-alias-bg-mask-1: var(--dsh-prts-overlay);
+  --dsw-alias-bg-mask-2: var(--dsh-prts-hover);
+  --dsw-alias-bg-mask-3: var(--dsh-prts-overlay);
+  --dsw-alias-bg-mask-drop: var(--dsh-prts-surface-2);
+  --dsw-alias-bg-mask-photo: var(--dsh-prts-overlay);
   --dsw-alias-bg-module-platform: var(--dsh-prts-surface);
-  --dsw-alias-settings-card-fill: var(--dsh-prts-surface);
-  --dsw-alias-label-primary: var(--dsh-prts-text);
-  --dsw-alias-label-secondary: var(--dsh-prts-dim);
-  --dsw-alias-label-tertiary: var(--dsh-prts-muted);
-  --dsw-alias-border-l2: var(--dsh-prts-line);
-  --dsw-alias-border-l4: var(--dsh-prts-line-soft);
+  --dsw-alias-bg-multi-select: var(--dsh-prts-surface-2);
+  --dsw-alias-bg-overlay: var(--dsh-prts-surface-3);
+  --dsw-alias-bg-presentation-stage: var(--dsh-prts-canvas);
+  --dsw-alias-bg-skeleton: var(--dsh-prts-hover);
+
+  /* 文本 / 图标 */
+  --dsw-alias-label-primary: var(--dsh-prts-fg);
+  --dsw-alias-label-primary-bluish: var(--dsh-prts-accent);
+  --dsw-alias-label-primary-dimmed: var(--dsh-prts-fg-2);
+  --dsw-alias-label-primary-foreground: var(--dsh-prts-accent-fg);
+  --dsw-alias-label-primary-inverted: var(--dsh-prts-accent-fg);
+  --dsw-alias-label-secondary: var(--dsh-prts-fg-2);
+  --dsw-alias-label-tertiary: var(--dsh-prts-fg-3);
+  --dsw-alias-label-caption: var(--dsh-prts-fg-4);
+  --dsw-alias-label-dimmed: var(--dsh-prts-fg-off);
+  --dsw-alias-label-document-preview: var(--dsh-prts-fg-2);
+  --dsw-alias-label-on-color: var(--dsh-prts-accent-fg);
+  --dsw-alias-label-deep-diving: var(--dsh-prts-accent);
+  --dsw-alias-label-deep-diving-shimmer: var(--dsh-prts-accent-hover);
+  --dsw-alias-label-shimmer: var(--dsh-prts-fg-3);
+  --dsw-alias-link: var(--dsh-prts-link);
+  --dsw-alias-menu-icon: var(--dsh-prts-fg-2);
+  --dsw-alias-brand-text: var(--dsh-prts-fg);
+  --dsw-alias-menu-group-header-fill: var(--dsh-prts-surface);
+
+  /* 品牌 / 强调 */
   --dsw-alias-brand-primary: var(--dsh-prts-accent);
-  --dsw-alias-interactive-bg-hover: var(--dsh-prts-accent-soft);
+  --dsw-alias-brand-primary-invert: var(--dsh-prts-accent-fg);
+  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--dsh-prts-accent);
+  --dsw-alias-appearance-selected-border: var(--dsh-prts-line-accent);
+  --dsw-alias-appearance-selected-fill: var(--dsh-prts-accent-subtle);
+  --dsw-alias-border-selected: var(--dsh-prts-line-accent);
+
+  /* 描边 */
+  --dsw-alias-border-inverted: var(--dsh-prts-line-subtle);
+  --dsw-alias-border-inverted2: var(--dsh-prts-line-subtle);
+  --dsw-alias-border-l1: var(--dsh-prts-line-subtle);
+  --dsw-alias-border-l2: var(--dsh-prts-line);
+  --dsw-alias-border-l2-darkmode-thin: var(--dsh-prts-line-subtle);
+  --dsw-alias-border-l3: var(--dsh-prts-line);
+  --dsw-alias-border-l4: var(--dsh-prts-line-strong);
+
+  /* 交互状态 */
+  --dsw-alias-interactive-bg-hover: var(--dsh-prts-hover);
+  --dsw-alias-interactive-bg-active: var(--dsh-prts-active);
+  --dsw-alias-interactive-bg-hover-accent: var(--dsh-prts-accent-muted);
+  --dsw-alias-interactive-bg-hover-danger: var(--dsh-prts-danger-bg);
+  --dsw-alias-interactive-bg-hover-solid: var(--dsh-prts-surface-2);
+
+  /* 按钮 */
+  --dsw-alias-button-primary-fill: var(--dsh-prts-accent);
+  --dsw-alias-button-primary-hover: var(--dsh-prts-accent-hover);
+  --dsw-alias-button-primary-dimmed: var(--dsh-prts-accent-muted);
+  --dsw-alias-button-info-fill: var(--dsh-prts-accent);
+  --dsw-alias-button-info-hover: var(--dsh-prts-accent-hover);
+  --dsw-alias-button-contrast-fill: var(--dsh-prts-fg);
+  --dsw-alias-button-elevated-fill: var(--dsh-prts-surface-3);
+  --dsw-alias-button-floating-fill: var(--dsh-prts-surface-2);
+  --dsw-alias-button-floating-hover: var(--dsh-prts-surface-3);
+  --dsw-alias-button-ghost-active-fill: var(--dsh-prts-accent-subtle);
+  --dsw-alias-button-ghost-active-border: var(--dsh-prts-line-accent);
+  --dsw-alias-button-ghost-active-hover: var(--dsh-prts-accent-muted);
+  --dsw-alias-button-tool-bar-fill: var(--dsh-prts-surface-3);
+  --dsw-alias-button-tool-bar-fill-invisible: var(--dsh-prts-hover);
+  --dsw-alias-button-tool-bar-hover: var(--dsh-prts-active);
+
+  /* 卡片 / 浮层 / 提示 */
+  --dsw-alias-card-fill: var(--dsh-prts-surface);
+  --dsw-alias-card-fill-hover: var(--dsh-prts-surface-2);
+  --dsw-alias-card-tile-fill: var(--dsh-prts-surface-2);
+  --dsw-alias-hovercard-bg: var(--dsh-prts-surface-3);
+  --dsw-alias-hovercard-label-primary: var(--dsh-prts-fg);
+  --dsw-alias-hovercard-label-secondary: var(--dsh-prts-fg-2);
+  --dsw-alias-hovercard-label-tertiary: var(--dsh-prts-fg-3);
+  --dsw-alias-hovercard-state-done: var(--dsh-prts-accent);
+  --dsw-alias-hovercard-state-error: var(--dsh-prts-danger);
+  --dsw-alias-toast-bg: var(--dsh-prts-surface-3);
+  --dsw-alias-toast-label: var(--dsh-prts-fg);
+  --dsw-alias-toast-action: var(--dsh-prts-accent-hover);
+  --dsw-alias-tooltip-bg: var(--dsh-prts-surface-3);
+  --dsw-alias-tooltip-label: var(--dsh-prts-fg);
+  --dsw-alias-tooltip-key-bg: var(--dsh-prts-surface-2);
+  --dsw-alias-switch-thumb: var(--dsh-prts-surface);
+  --dsw-alias-trajectory-accent: var(--dsh-prts-accent);
+  --dsw-alias-turn-trigger-bg: var(--dsh-prts-surface-2);
+  --dsw-alias-turn-trigger-bg-hover: var(--dsh-prts-surface-3);
+
+  /* 代码 / Markdown / diff */
+  --dsw-alias-markdown-citation: var(--dsh-prts-accent-subtle);
+  --dsw-alias-markdown-code-block: var(--dsh-prts-inset);
+  --dsw-alias-markdown-code-block-banner: var(--dsh-prts-surface-2);
+  --dsw-alias-markdown-code-segment-selected: var(--dsh-prts-surface);
+  --dsw-alias-markdown-code-segment-unselected: var(--dsh-prts-inset);
+  --dsw-alias-markdown-inline-code: var(--dsh-prts-inset);
+  --dsw-alias-markdown-placeholder: var(--dsh-prts-surface-2);
+  --dsw-alias-markdown-tag: var(--dsh-prts-accent-subtle);
+  --dsw-alias-code-diff-added: color-mix(in srgb, var(--dsh-prts-success) 14%, transparent);
+  --dsw-alias-code-diff-deleted: color-mix(in srgb, var(--dsh-prts-danger) 14%, transparent);
+  --dsw-alias-file-diff-added-bg: color-mix(in srgb, var(--dsh-prts-success) 10%, var(--dsh-prts-bg-canvas-pair));
+  --dsw-alias-file-diff-added-gutter: color-mix(in srgb, var(--dsh-prts-success) 6%, transparent);
+  --dsw-alias-file-diff-added-marker: var(--dsh-prts-success);
+  --dsw-alias-file-diff-deleted-bg: color-mix(in srgb, var(--dsh-prts-danger) 10%, var(--dsh-prts-bg-canvas-pair));
+  --dsw-alias-file-diff-deleted-gutter: color-mix(in srgb, var(--dsh-prts-danger) 6%, transparent);
+  --dsw-alias-file-diff-deleted-marker: var(--dsh-prts-danger);
+
+  /* 状态色 */
+  --dsw-alias-state-business-primary: var(--dsh-prts-accent);
+  --dsw-alias-state-business-tertiary: var(--dsh-prts-accent-subtle);
+  --dsw-alias-state-done-primary: var(--dsh-prts-success);
+  --dsw-alias-state-idle-primary: var(--dsh-prts-fg-off);
+  --dsw-alias-state-error-primary: var(--dsh-prts-danger);
+  --dsw-alias-state-error-secondary: var(--dsh-prts-danger);
+  --dsw-alias-state-success-primary: var(--dsh-prts-success);
+  --dsw-alias-state-success-secondary: var(--dsh-prts-success);
+  --dsw-alias-state-success-tertiary: var(--dsh-prts-success-bg);
+  --dsw-alias-state-warn-label: var(--dsh-prts-warning);
+  --dsw-alias-state-warn-primary: var(--dsh-prts-warning);
+  --dsw-alias-state-warn-secondary: var(--dsh-prts-warning);
+  --dsw-alias-state-warn-tertiary: var(--dsh-prts-warning-bg);
+
+  /* 滚动条 */
   --dsw-alias-scrollbar-bg-l1: transparent;
-  --dsw-alias-scrollbar-bg-l2: var(--dsh-prts-line-soft);
-  --dsw-alias-scrollbar-hover-l2: var(--dsh-prts-accent-soft);
+  --dsw-alias-scrollbar-bg-l2: var(--dsh-prts-line-subtle);
+  --dsw-alias-scrollbar-hover-l1: var(--dsh-prts-line);
+  --dsw-alias-scrollbar-hover-l2: var(--dsh-prts-line-strong);
+
+  /* JSON 树 */
+  --dsw-alias-json-tree-hover: var(--dsh-prts-hover);
+  --dsw-alias-json-tree-icon: var(--dsh-prts-fg-3);
+  --dsw-alias-json-tree-keyword: var(--dsh-prts-accent);
+  --dsw-alias-json-tree-number: var(--dsh-prts-accent);
+  --dsw-alias-json-tree-property: var(--dsh-prts-info);
+  --dsw-alias-json-tree-punctuation: var(--dsh-prts-fg);
+  --dsw-alias-json-tree-string: var(--dsh-prts-danger);
+
+  /* 插画 / 图表 */
+  --dsw-alias-chart-messages: var(--dsh-prts-info);
+  --dsw-alias-chart-system: var(--dsh-prts-fg-3);
+  --dsw-alias-chart-tools: var(--dsh-prts-accent-2);
+  --dsw-alias-illustration-background: var(--dsh-prts-surface-2);
+  --dsw-alias-illustration-backing: var(--dsh-prts-surface-3);
+  --dsw-alias-illustration-detail: var(--dsh-prts-line);
+  --dsw-alias-illustration-inset: var(--dsh-prts-surface-2);
+  --dsw-alias-illustration-shadow: var(--dsh-prts-line);
+  --dsw-alias-illustration-surface: var(--dsh-prts-surface);
 }
 
-/* ── §3  终端底纹：淡网格 + 两团冷光（都在最底层，不参与布局） ───────── */
-body::before {
+/* ── §3  DSH specific 令牌（侧栏/菜单/气泡/输入框/向导） ──────────────────── */
+html body,
+html body[data-ds-dark-theme] {
+  --dsw-specific-menu: var(--dsh-prts-surface);
+  --dsw-menu-surface-fill: var(--dsh-prts-surface);
+  --dsw-specific-bubble: var(--dsh-prts-surface-2);
+  --dsw-specific-bubble-highlight: var(--dsh-prts-accent-subtle);
+  --dsw-specific-file-upload-track: var(--dsh-prts-inset);
+  --dsw-specific-guide-hero: var(--dsh-prts-surface-2);
+  --dsw-specific-input-major: var(--dsh-prts-surface);
+  --dsw-specific-login-input: var(--dsh-prts-surface);
+  --dsw-specific-selector: var(--dsh-prts-surface-2);
+  --dsw-specific-sidebar-fill: var(--dsh-prts-surface);
+  --dsw-specific-sidebar-glass-collapsed-fill: var(--dsh-prts-surface-2);
+  --dsw-specific-sidebar-glass-collapsed-hover: var(--dsh-prts-surface-3);
+  --dsw-specific-sidebar-glass-fill: var(--dsh-prts-surface);
+  --dsw-specific-sidebar-glass-hover: var(--dsh-prts-surface-2);
+  --dsw-specific-sidebar-nav-item-active: var(--dsh-prts-accent-subtle);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--dsh-prts-accent);
+  --dsw-specific-sidebar-right-flash: var(--dsh-prts-hover);
+  --dsw-specific-sidebar-tint: var(--dsh-prts-surface);
+  --dsw-specific-sidebar-wash-bottom: var(--dsh-prts-canvas);
+  --dsw-specific-sidebar-wash-bottom-clear: transparent;
+  --dsw-specific-sidebar-wash-top: var(--dsh-prts-canvas);
+  --dsw-specific-sidebar-wash-top-clear: transparent;
+  --dsw-specific-tip: var(--dsh-prts-surface-3);
+}
+
+/* ── §4  终端底纹：PRTS 网格 + 青色冷光（都画在最底层，不参与布局） ──────── */
+html body::before,
+html body[data-ds-dark-theme]::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 72% 46% at 88% -6%, var(--dsh-prts-glow), transparent 62%),
-    radial-gradient(ellipse 46% 38% at 0% 100%, var(--dsh-prts-accent-soft), transparent 60%),
+    radial-gradient(ellipse 72% 46% at 88% -6%, var(--dsh-prts-accent-subtle), transparent 62%),
+    radial-gradient(ellipse 46% 38% at 0% 100%, var(--dsh-prts-accent-subtle), transparent 60%),
     linear-gradient(var(--dsh-prts-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--dsh-prts-grid) 1px, transparent 1px);
   background-size: auto, auto, 48px 48px, 48px 48px;
 }
 
-/* ── §4  点缀：选中文字用强调色淡底；焦点环交给品牌色令牌（已映射） ───── */
+/* ── §5  点缀：选区、焦点环、滚动条（都取 PRTS 的 selection/focus/scrollbar 语义值） ── */
 ::selection {
-  background: color-mix(in srgb, var(--dsh-prts-accent) 26%, transparent);
+  background: var(--dsh-prts-selection);
+}
+html body,
+html body[data-ds-dark-theme] {
+  scrollbar-color: var(--dsh-prts-scrollbar) transparent;
 }
