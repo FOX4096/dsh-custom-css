@@ -1,0 +1,94 @@
+/* dsh-custom-css 示例皮肤 —— PRTS 终端（方舟资源库配色）
+ * ══════════════════════════════════════════════════════════════════════════
+ * 怎么用：设置 → 通用 → 自定义 CSS → 「导入」选这个文件。
+ *
+ * 配色来自最新项目「方舟资源库」的 PRTS 终端 × 档案库双主题（--ak-* 令牌）：
+ *   终端深色：#0f0f10 画布 / #1a1b1c 面板 / #232425 / #2d2e30 层 / 青 #18d1ff 强调 / 琥珀 #ffd800 标识
+ *   档案浅色：#f5f5f5 画布 / #ffffff 面板 / #ebebeb / #d2d2d2 层 / 深青 #0b83b8 强调
+ * 只搬运配色，不带它的字体栈与布局；DSH 自己的字号/圆角/控件规格原样保留。
+ *
+ * ═══ 三条做法（和 acrylic.css 同源，改之前先读）═══
+ * 1) 只改令牌：把 DSH 的 --dsw-alias-* 重新指向 PRTS 调色板，不逐个控件覆盖。
+ * 2) 深浅两套都写在 body 上：DSH 的深色令牌定义在 body[data-ds-dark-theme]（特异性 0,1,1），
+ *    只写 body 会在深色下输掉 —— 所以选择器必须写成 `body, body[data-ds-dark-theme]`。
+ * 3) 不碰几何：不改圆角、字号、内边距；唯一画出来的是 body::before 的网格底纹（fixed、z-index:-1、
+ *    pointer-events:none），它在所有内容之后。
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── §1  PRTS 调色板（浅色为默认，深色在下面的钩子里覆盖） ─────────────── */
+html body {
+  --dsh-prts-canvas: #f5f5f5;
+  --dsh-prts-surface: #ffffff;
+  --dsh-prts-layer-2: #ebebeb;
+  --dsh-prts-layer-3: #d2d2d2;
+  --dsh-prts-inset: #eef0f1;
+  --dsh-prts-text: #1d1f20;
+  --dsh-prts-dim: #454647;
+  --dsh-prts-muted: #626262;
+  --dsh-prts-line: rgba(15, 15, 16, 0.14);
+  --dsh-prts-line-soft: rgba(15, 15, 16, 0.07);
+  --dsh-prts-accent: #0b83b8;
+  --dsh-prts-accent-soft: rgba(0, 140, 200, 0.10);
+  --dsh-prts-grid: rgba(20, 90, 120, 0.055);
+  --dsh-prts-glow: rgba(0, 152, 220, 0.09);
+  --dsh-prts-amber: #b27300;
+}
+
+html body[data-ds-dark-theme] {
+  --dsh-prts-canvas: #0f0f10;
+  --dsh-prts-surface: #1a1b1c;
+  --dsh-prts-layer-2: #232425;
+  --dsh-prts-layer-3: #2d2e30;
+  --dsh-prts-inset: #141516;
+  --dsh-prts-text: #f2f4f6;
+  --dsh-prts-dim: #b1b1b1;
+  --dsh-prts-muted: #8d8d8d;
+  --dsh-prts-line: rgba(255, 255, 255, 0.12);
+  --dsh-prts-line-soft: rgba(255, 255, 255, 0.07);
+  --dsh-prts-accent: #18d1ff;
+  --dsh-prts-accent-soft: rgba(24, 209, 255, 0.12);
+  --dsh-prts-grid: rgba(126, 229, 255, 0.055);
+  --dsh-prts-glow: rgba(24, 209, 255, 0.10);
+  --dsh-prts-amber: #ffd800;
+}
+
+/* ── §2  令牌映射：把 DSH 的表面/文字/描边/强调色指到 PRTS 调色板 ──────── */
+html body,
+html body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: var(--dsh-prts-canvas);
+  --dsw-alias-bg-layer-1: var(--dsh-prts-surface);
+  --dsw-alias-bg-layer-2: var(--dsh-prts-layer-2);
+  --dsw-alias-bg-layer-3: var(--dsh-prts-layer-3);
+  --dsw-alias-bg-module-platform: var(--dsh-prts-surface);
+  --dsw-alias-settings-card-fill: var(--dsh-prts-surface);
+  --dsw-alias-label-primary: var(--dsh-prts-text);
+  --dsw-alias-label-secondary: var(--dsh-prts-dim);
+  --dsw-alias-label-tertiary: var(--dsh-prts-muted);
+  --dsw-alias-border-l2: var(--dsh-prts-line);
+  --dsw-alias-border-l4: var(--dsh-prts-line-soft);
+  --dsw-alias-brand-primary: var(--dsh-prts-accent);
+  --dsw-alias-interactive-bg-hover: var(--dsh-prts-accent-soft);
+  --dsw-alias-scrollbar-bg-l1: transparent;
+  --dsw-alias-scrollbar-bg-l2: var(--dsh-prts-line-soft);
+  --dsw-alias-scrollbar-hover-l2: var(--dsh-prts-accent-soft);
+}
+
+/* ── §3  终端底纹：淡网格 + 两团冷光（都在最底层，不参与布局） ───────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 72% 46% at 88% -6%, var(--dsh-prts-glow), transparent 62%),
+    radial-gradient(ellipse 46% 38% at 0% 100%, var(--dsh-prts-accent-soft), transparent 60%),
+    linear-gradient(var(--dsh-prts-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--dsh-prts-grid) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+}
+
+/* ── §4  点缀：选中文字用强调色淡底；焦点环交给品牌色令牌（已映射） ───── */
+::selection {
+  background: color-mix(in srgb, var(--dsh-prts-accent) 26%, transparent);
+}

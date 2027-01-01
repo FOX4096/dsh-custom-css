@@ -2,6 +2,13 @@
 
 本文件记录 `dsh-custom-css` 的用户可见变更。版本号跟随 `package.json`。
 
+## 0.14.0 — PRTS 终端示例皮肤 · DSH 0.4.x 兼容与真机验证
+
+- 新示例 `examples/prts-terminal.css`：配色取自「方舟资源库」的 PRTS 终端 × 档案库双主题（`--ak-*` 调色板：终端深色 #0f0f10 / #1a1b1c / 青 #18d1ff，档案浅色 #f5f5f5 / #ffffff / 深青 #0b83b8）。只改 `--dsw-alias-*` 令牌（表面/文字/描边/强调色）+ `body::before` 网格底纹，深浅两套都写在 body 上（`body[data-ds-dark-theme]` 覆盖深色），不碰几何；导入即用。
+- 兼容：接口契约断言已更新到 0.4.1-alpha.2（`knownGood` 55 个，本次样本 9 个全过），`tests/update-compat.mjs --write` 写回 compat.json / README 验证矩阵 / social card。
+- 真机验证：独立 `DSH_HOME` 的开发实例（3081）用本机 DSH **0.4.0-rc.1** 起实例，`tests/visual-probe.mjs --open-settings --sel .dshCc_row --shot` 通过：设置 → 通用 的行「自定义 CSS custom.css 拾取元素 查找 更多操作」正常渲染，行内状态「已保存」（宿主 list/read 接口正常）。`runtimeVerified` 增加 0.4.0-rc.1。
+- 下一步：发版（tag v0.14.0 → npm publish --provenance）；预览块待拍板项见 docs/preview-v4.md §15。
+
 ## 0.13.1 — 宿主文件接口在 DSH 0.2.2 上全员 503 的修复
 
 现象：设置行显示「**宿主文件接口不可用，样式暂存在浏览器：http 503**」，文件状态变成「浏览器存储」，

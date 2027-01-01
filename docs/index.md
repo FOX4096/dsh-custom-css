@@ -28,6 +28,7 @@
 | [国际化](./i18n.md) | 跟着 DSH 的语言走：哪些已双语、哪些还是中文、加一条文案的正确姿势 |
 | [写 CSS 用的页面 API](./authoring-api.md) | 控制台里的 `window.dshCss`：读写样式表、查命中数、找死选择器、反查令牌、点选元素 |
 | [`examples/acrylic.css`](../examples/acrylic.css) | 可直接导入的**亚克力皮肤**：渐变壁纸 + 玻璃面板 + 背景模糊 |
+| [`examples/prts-terminal.css`](../examples/prts-terminal.css) | 可直接导入的 **PRTS 终端配色**：方舟资源库 `--ak-*` 调色板 → DSH 令牌，深浅两套 |
 | [`examples/showcase.css`](../examples/showcase.css) | 60 行的最小示例（想学怎么写就看它） |
 
 ## 我想改这个插件
