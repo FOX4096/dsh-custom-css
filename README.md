@@ -36,7 +36,8 @@
   <b>拾取元素 · 查找 · 文件下拉 · 更多操作</b>，把 <code>~/.dsh/custom-css/</code> 下的样式表注入界面 ——<br />
   编辑器照 DevTools 的 Styles 标签页做：行号 gutter、语法高亮、键入补全、规则面板、格式校验、撤销重做、查找替换；<br />
   拾取器在界面里点选一个元素，直接给出跨版本尽量稳的选择器，并把它实际生效的令牌写成声明；<br />
-  <b>壁纸</b>不用写 CSS：选一张本机图片即可，界面透明与明暗都由它自己调（插件详情页里那一节）。
+  <b>壁纸</b>不用写 CSS：选一张本机图片即可，界面透明与明暗都由它自己调（插件详情页里那一节）。<br />
+  <b>官方组件预览</b>：插件详情页里新增静态样本画廊，按当前皮肤直接看 Button / Input / Switch / Tag / Tooltip / 工具卡等官方组件（不发起真实会话）。
 </div>
 
 DSH Web GUI 扩展：在 **设置 → 通用** 的「外观」下方增加一行 **自定义 CSS** —— 样式表以普通 `.css` 文件保存在宿主磁盘上，写进去即时应用到整个界面。
@@ -104,7 +105,7 @@ dsh plugin --profile web add dsh-custom-css
 | **排查问题** | [已知坑与已知限制](./docs/known-issues.md) · [兼容性](./docs/compat.md) · [host 侧文件接口](./docs/api-host.md) |
 | **看预览与令牌** | [预览块](./docs/preview.md) · [令牌管理](./docs/token-manager.md) · [效果预设](./docs/presets.md) |
 
-另有可直接导入的示例：[`examples/acrylic.css`](./examples/acrylic.css) —— 完整的亚克力皮肤（渐变壁纸 + 玻璃面板 + 背景模糊）；[`examples/prts-terminal.css`](./examples/prts-terminal.css) —— PRTS 终端（**全覆盖**，约 970 行：136 个 `--dsw-alias-*` + 23 个 `--dsw-specific-*` 映射到 prts-design v0.1.41 语义令牌，外加 PRTS 字体栈 / 方角按钮 / 侧栏随主题：浅色档案纸白底深字、深色才用终端深色 chrome / 1px 描边输入与面板；§10 再用 role / aria / data-slot 等稳定钩子做**组件级覆盖**：链接、开关、导航与页签、键帽、标题与 hero 展示字、分隔线、复选/单选、标签/徽标、卡片与外观选择卡、下拉触发器、菜单与列表选项；§11 给自有扩展组件库 dshUi_* / dshCc_* 的按钮、分段控件、下拉触发器、输入框与滑块套同一套 PRTS button / form / seg 规格（滑块用 appearance:none 重画为 4px line-strong 轨道 + 16px 方角 accent 滑块）；自有代码编辑器改为外层 inset 框 + 内层透明对齐并隐藏输入层滚动条，用户消息气泡改用可见的 accent-soft 淡青底；§12 补官方 Tag/Pill 的方角与 600 字重，颜色仍走 tone 令牌；§13 给官方设置页模块级按钮（模型保存/取消/添加、Agent 预设帮助按钮、SettingsForm 保存按钮）补 600 字重，辅助模型下拉触发器与 SettingsForm/ModelSelect 的 `_select` 触发器统一成 surface 底 + 1px PRTS 线 + 方角 + 600；§14 官方快捷键弹层的搜索框合成单层 PRTS 方角输入（外框 surface + 1px 线，内部 input 透明无边框）；§15 官方 Tooltip 改 PRTS 反色提示（方角、md 阴影，浅色深底浅字/深色浅底深字；内部 kbd 键帽按反色前景混出半透明底/描边，并清掉 ShortcutKeys joined 组实底与 + 分隔符背景，避免整组快捷键变成白块）；§2b 把 bg-base/bg-layer-1/bg-layer-2/bg-module-platform 四个令牌降到 body 级，自定义壁纸按「界面浓度」重算的 html body 规则可覆盖，PRTS 主画布不再遮住壁纸；§10 原生 Switch 仅匹配 class 含 _switch 的轨道并用 inset 环，不误染带 role=switch 的普通按钮、不挤掉滑块 2px 内边距）；
+另有可直接导入的示例：[`examples/acrylic.css`](./examples/acrylic.css) —— 完整的亚克力皮肤（渐变壁纸 + 玻璃面板 + 背景模糊）；[`examples/prts-terminal.css`](./examples/prts-terminal.css) —— PRTS 终端（**全覆盖**，约 985 行：136 个 `--dsw-alias-*` + 23 个 `--dsw-specific-*` 映射到 prts-design v0.1.41 语义令牌，外加 PRTS 字体栈 / 方角按钮 / 侧栏随主题：浅色档案纸白底深字、深色才用终端深色 chrome / 1px 描边输入与面板；§10 再用 role / aria / data-slot 等稳定钩子做**组件级覆盖**：链接、开关、导航与页签、键帽、标题与 hero 展示字、分隔线、复选/单选、标签/徽标、卡片与外观选择卡、下拉触发器、菜单与列表选项；§11 给自有扩展组件库 dshUi_* / dshCc_* 的按钮、分段控件、下拉触发器、输入框与滑块套同一套 PRTS button / form / seg 规格（滑块用 appearance:none 重画为 4px line-strong 轨道 + 16px 方角 accent 滑块）；自有代码编辑器改为外层 inset 框 + 内层透明对齐并隐藏输入层滚动条，用户消息气泡改用可见的 accent-soft 淡青底；§12 补官方 Tag/Pill 的方角与 600 字重，颜色仍走 tone 令牌；§13 给官方设置页模块级按钮（模型保存/取消/添加、Agent 预设帮助按钮、SettingsForm 保存按钮）补 600 字重，辅助模型下拉触发器与 SettingsForm/ModelSelect 的 `_select` 触发器统一成 surface 底 + 1px PRTS 线 + 方角 + 600；§14 官方快捷键弹层的搜索框合成单层 PRTS 方角输入（外框 surface + 1px 线，内部 input 透明无边框）；§15 官方 Tooltip 改 PRTS 反色提示（方角、md 阴影，浅色深底浅字/深色浅底深字；内部 kbd 键帽按反色前景混出半透明底/描边，并清掉 ShortcutKeys joined 组实底与 + 分隔符背景，避免整组快捷键变成白块）；§2b 把 bg-base/bg-layer-1/bg-layer-2/bg-module-platform 四个令牌降到 body 级，自定义壁纸按「界面浓度」重算的 html body 规则可覆盖，PRTS 主画布不再遮住壁纸；§10 原生 Switch 仅匹配 class 含 _switch 的轨道并用 inset 环，不误染带 role=switch 的普通按钮、不挤掉滑块 2px 内边距）；
 想学怎么写就看 [`examples/showcase.css`](./examples/showcase.css)（60 行的最小示例）。
 两者都由 [`examples/README.md`](./examples/README.md) 导览。
 

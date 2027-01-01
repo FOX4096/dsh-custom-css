@@ -961,10 +961,10 @@ async function main() {
   assert.deepStrictEqual([...host.mod.inject], ['slots'], 'exports.inject must declare the slots service');
 
   assert.deepStrictEqual(
-    host.waits, ['settings.general.item', 'plugins.detail.section', 'plugins.detail.section'],
-    'apply waits for the General item seat and registers two sections on this plugin\'s own page',
+    host.waits, ['settings.general.item', 'plugins.detail.section', 'plugins.detail.section', 'plugins.detail.section'],
+    'apply waits for the General item seat and registers three sections on this plugin\'s own page',
   );
-  assert.strictEqual(host.registrations.length, 3, 'apply registers the row and two sections');
+  assert.strictEqual(host.registrations.length, 4, 'apply registers the row and three sections');
   assert.strictEqual(host.registrations[0].options.id, 'custom-css');
   assert.strictEqual(host.registrations[0].options.order, 12, 'order 12 sits below Appearance (10) and Font size (11)');
   assert.strictEqual(host.registrations[0].options.registrant, 'dsh-custom-css');
@@ -975,7 +975,11 @@ async function main() {
   assert.strictEqual(host.registrations[2].options.id, 'custom-css-wallpaper-settings');
   assert.strictEqual(host.registrations[2].options.registrant, 'dsh-custom-css');
   assert.strictEqual(typeof host.registrations[2].component, 'function', 'the settings section must be a component');
-  // The page reads 「壁纸 → 壁纸设置」, which is an order contract between the two sections and
+  assert.strictEqual(host.registrations[3].options.id, 'custom-css-component-preview');
+  assert.strictEqual(host.registrations[3].options.order, 22, 'the component preview sits below the wallpaper sections');
+  assert.strictEqual(host.registrations[3].options.registrant, 'dsh-custom-css');
+  assert.strictEqual(typeof host.registrations[3].component, 'function', 'the preview section must be a component');
+  // The page reads 「壁纸 → 壁纸设置 → 官方组件预览」, which is an order contract between sections and
   // nothing else: the seat sorts by order, and equal orders would leave the reading order to
   // registration timing.
   assert.ok(
@@ -1125,7 +1129,7 @@ async function main() {
         throw new Error('unexpected request: ' + url);
       },
     });
-    assert.strictEqual(healthySeat.registrations.length, 3, 'a live seat registers the row and the two detail sections');
+    assert.strictEqual(healthySeat.registrations.length, 4, 'a live seat registers the row and the three detail sections');
     assert.strictEqual(healthySeat.registrations[0].options.id, 'custom-css', 'the row keeps its seat id');
     assert.ok(
       healthySeat.timers.every(entry => entry.ms !== 3000 || entry.cancelled),
@@ -8234,7 +8238,7 @@ const injected = { textContent: ownSheet };
     fetchImpl: async () => { throw new Error('no route'); },
     stored: new Map([['dsh-custom-css:wallpaper', JSON.stringify({ image: 'https://example.test/a.png', fit: 'cover', transparent: 30, brightness: 0 })]]),
   });
-  assert.strictEqual(paper.registrations.length, 3, 'a Host that answers nothing still registers every seat');
+  assert.strictEqual(paper.registrations.length, 4, 'a Host that answers nothing still registers every seat');
   const paperSheet = paper.styleTags.find(element => element.id === 'dsh-custom-css-wallpaper-style');
   assert.ok(paperSheet !== undefined, 'the wallpaper sheet is installed from the browser copy');
   assert.ok(
@@ -8527,11 +8531,11 @@ const injected = { textContent: ownSheet };
       throw new Error('unexpected request: ' + url);
     },
   });
-  assert.strictEqual(noManager.registrations.length, 3, 'a composition without a plugin manager still gets every seat');
+  assert.strictEqual(noManager.registrations.length, 4, 'a composition without a plugin manager still gets every seat');
   assert.deepStrictEqual(
     noManager.registrations.map(entry => entry.options.id).sort(),
-    ['custom-css', 'custom-css-wallpaper', 'custom-css-wallpaper-settings'],
-    'and all three are the seats this plugin registers',
+    ['custom-css', 'custom-css-component-preview', 'custom-css-wallpaper', 'custom-css-wallpaper-settings'],
+    'and all four are the seats this plugin registers',
   );
 
   // --- 23. plugin settings --------------------------------------------------

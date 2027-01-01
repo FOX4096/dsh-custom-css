@@ -420,7 +420,7 @@ html body[data-ds-dark-theme] [data-slot="sidebar"] button[class*="_newSession"]
 /* 深色侧栏里的输入类控件：§9 的统一 surface 底在终端深色 chrome 里会变成白底白字
  * （实测「搜索会话」输入：bg rgb(255,255,255)、color rgb(240,240,240)）。只在深色主题下改回终端深色；
  * 浅色侧栏走 §9 的普通浅色输入（白底、深字、灰描边、亮青聚焦）。 */
-html body[data-ds-dark-theme] [data-slot="sidebar"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html body[data-ds-dark-theme] [data-slot="sidebar"] input:not([type="checkbox"], [type="radio"], [type="range"]),
 html body[data-ds-dark-theme] [data-slot="sidebar"] textarea,
 html body[data-ds-dark-theme] [data-slot="sidebar"] select {
   background-color: #1a1b1c !important;
@@ -432,7 +432,7 @@ html body[data-ds-dark-theme] [data-slot="sidebar"] input::placeholder,
 html body[data-ds-dark-theme] [data-slot="sidebar"] textarea::placeholder {
   color: #8d8d8d !important;
 }
-html body[data-ds-dark-theme] [data-slot="sidebar"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+html body[data-ds-dark-theme] [data-slot="sidebar"] input:not([type="checkbox"], [type="radio"], [type="range"]):focus,
 html body[data-ds-dark-theme] [data-slot="sidebar"] textarea:focus,
 html body[data-ds-dark-theme] [data-slot="sidebar"] select:focus {
   border-color: #18d1ff !important;
@@ -440,19 +440,34 @@ html body[data-ds-dark-theme] [data-slot="sidebar"] select:focus {
 }
 
 /* ── §9  PRTS 方角 + 1px 描边：输入 / 对话框 / 菜单 / 输入区 / 代码块 / 表格 / 滚动条 ── */
-html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html body input:not([type="checkbox"], [type="radio"], [type="range"]),
 html body textarea,
 html body select {
   border-radius: 0 !important;
   border: 1px solid var(--dsh-prts-line-strong) !important;
   background-color: var(--dsh-prts-surface) !important;
 }
-html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+html body input:not([type="checkbox"], [type="radio"], [type="range"]):focus,
 html body textarea:focus,
 html body select:focus {
   outline: 2px solid var(--dsh-prts-focus);
   outline-offset: -1px;
   border-color: var(--dsh-prts-focus) !important;
+}
+/* 官方 Input 原子（Input.module.css 的 span.wrap > input.input）：外框负责 PRTS 描边，内部 input 不能再套一层白底/1px 边框，
+ * 否则「更多字体设置」与画廊里的官方 Input 会出现双层框（实测 input 与 wrap 都是 1px rgb(177,177,177)）。 */
+html body [class$="_wrap"] > input[class$="_input"],
+html body [class*="_wrap "] > input[class*="_input "] {
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+html body [class$="_wrap"] > input[class$="_input"]:focus,
+html body [class*="_wrap "] > input[class*="_input "]:focus {
+  outline: none !important;
+  border: 0 !important;
 }
 html body [role="dialog"],
 html body [role="menu"],
