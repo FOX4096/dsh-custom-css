@@ -14,7 +14,7 @@
  *    DSH 0.4 把背景类令牌定义在 html body（特异性 0,1,2），只写 body 会输。
  * 3) 形状与组件也按 PRTS：按钮/面板方角（radius 0/2px）+ 600 字重按钮；§8 侧栏随主题（浅色=档案纸白沿用 PRTS 浅色令牌，仅深色 body[data-ds-dark-theme] 才切成终端深色 chrome；变量挂在 display:contents 的插槽上、外观画到直接子元素）；
  *    §9 给输入/对话框/菜单/列表/输入区/代码块/表格加 1px 描边与 accent 顶线；§10 用稳定钩子（role / aria-* / data-slot，必要时才用类名后缀）做组件级覆盖：
- *    链接、开关、页签/导航、键帽、标题与 hero 标题、hr、复选/单选、标签/徽标、卡片、外观选择卡、下拉触发器、菜单项/列表选项；§11 给自有扩展的 dshUi_* / dshCc_* 组件库补上同一套 PRTS 按钮、分段控件、下拉触发器、输入框与滑块规格，并把自有代码编辑器的外层框与内部透明 textarea/pre 分层整理、隐藏输入层滚动条。；§12 补官方 Tag/Pill 的方角与 600 字重（颜色仍走 tone 令牌）。只改外观，不改字号/内边距/布局。
+ *    链接、开关、页签/导航、键帽、标题与 hero 标题、hr、复选/单选、标签/徽标、卡片、外观选择卡、下拉触发器、菜单项/列表选项；§11 给自有扩展的 dshUi_* / dshCc_* 组件库补上同一套 PRTS 按钮、分段控件、下拉触发器、输入框与滑块规格，并把自有代码编辑器的外层框与内部透明 textarea/pre 分层整理、隐藏输入层滚动条。；§12 补官方 Tag/Pill 的方角与 600 字重（颜色仍走 tone 令牌）；§13 给官方设置页的模块级按钮（模型/Agent 预设）补 600 字重与辅助模型下拉的方角描边。只改外观，不改字号/内边距/布局。
  * 4) 终端底纹在 body::before 画（fixed、z-index:-1、pointer-events:none），取 PRTS 的 --ak-grid-color。生成器在 Temp/prts-src/gen-theme.mjs，改生成器后重跑，不手改产物。
  * ══════════════════════════════════════════════════════════════════════════ */
 
@@ -803,4 +803,28 @@ html body [class$="_pill"], html body [class*="_pill "] {
 }
 html body button[class$="_pill"][aria-pressed="true"], html body button[class*="_pill "][aria-pressed="true"] {
   box-shadow: inset 0 0 0 1px var(--dsh-prts-accent) !important;
+}
+
+/* ── §13  官方设置页的模块级按钮（不在 primitives 里，但真实用户看到的官方控件）──
+ * 实测：模型页 zGbnIq_primaryButton(保存)/secondaryButton(取消)/addModelButton/addButton 的字重只有 400，preferenceTrigger(自动/默认) 还是无边框白块；
+ * Agent 预设页 rtSEdW_helpButton 等 D8qCfW_button ghost 也是 400。这里只点语义后缀，不用全局 button !important，避免再次挤动侧栏导航和工具栏换行。 */
+html body button[class$="_primaryButton"], html body button[class*="_primaryButton "],
+html body button[class$="_secondaryButton"], html body button[class*="_secondaryButton "],
+html body button[class$="_addModelButton"], html body button[class*="_addModelButton "],
+html body button[class$="_addButton"], html body button[class*="_addButton "],
+html body button[class$="_creatorButton"], html body button[class*="_creatorButton "],
+html body button[class$="_helpButton"], html body button[class*="_helpButton "] {
+  font-weight: 600 !important;
+}
+/* 辅助模型的下拉触发器（自动/默认）：和原生 _selector 同一套 surface 底 + 1px PRTS 线 + 方角 + 600 字重；hover 转 accent 边 */
+html body button[class$="_preferenceTrigger"], html body button[class*="_preferenceTrigger "] {
+  border: 1px solid var(--dsh-prts-line) !important;
+  border-radius: 0 !important;
+  background-color: var(--dsh-prts-surface) !important;
+  color: var(--dsh-prts-fg) !important;
+  font-weight: 600 !important;
+}
+html body button[class$="_preferenceTrigger"]:hover:not(:disabled), html body button[class*="_preferenceTrigger "]:hover:not(:disabled) {
+  border-color: var(--dsh-prts-accent) !important;
+  background-color: var(--dsh-prts-surface-2) !important;
 }
