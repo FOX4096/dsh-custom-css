@@ -484,7 +484,7 @@ html body :is([class*="dshCc_"], [class*="dshCc_"] *) {
 }
 /* 撤销皮肤可能糊到插件元素上的模糊 —— 但**放行插件自己定义的毛玻璃表面**。
  * 只列这三个：它们带着 `backdrop-filter: var(--dsw-menu-backdrop-filter)` 是有意的。 */
-html body :is([class*="dshCc_"], [class*="dshCc_"] *):not(.dshCc_menu):not(.dshCc_suggest):not(.dshCc_selectMenu) {
+html body :is([class*="dshCc_"], [class*="dshCc_"] *):not(.dshCc_menu):not(.dshCc_suggest):not(.dshCc_selectMenu):not(.dshPv_toolbar) {
   backdrop-filter: none !important;
 }
 
@@ -1118,6 +1118,37 @@ code {
   height: auto;
   max-height: none;
 }
+/* ── §6m  组件预览 / 插件新控件兼容（2026-01-02）─────────────────────────
+ * 今天在官方组件预览里实测到的两个可读性缺口，以及新画廊工具条/分页的适配：
+ *   · 官方 Tag[data-tone=solid] 用 --dsw-alias-bg-layer-3 当文字色；玻璃皮肤把它设成
+ *     半透明白(54%)，实底标签的字只剩一半不透明度 —— 改成实色白/深墨；
+ *   · 新的插件内部分页选中项在深色下是浅蓝底(122,170,255) + 白字，对比不足 —— 深色改深字；
+ *   · 画廊顶部 sticky 工具条的底原本取 --dsw-alias-bg-base（本皮肤只有 14% 白），
+ *     滚动时正文会从工具条下面透上来与搜索框重叠 —— 给工具条补 80% 底 + 毛玻璃。
+ *   只补这些缺口，不改胶片的透明度分档与圆角。
+ */
+html body span[data-tone='solid'][data-tone='solid'] {
+  color: #fff;
+}
+html body[data-ds-dark-theme] span[data-tone='solid'][data-tone='solid'] {
+  color: #0f1115;
+}
+html body .dshUi_tab[aria-selected='true'] {
+  color: #fff !important;
+}
+html body[data-ds-dark-theme] .dshUi_tabs .dshUi_tab[aria-selected='true'],
+html body[data-ds-dark-theme] .dshUi_tabs .dshUi_tab[aria-selected='true']:hover:not(:disabled) {
+  color: #0f1115 !important;
+}
+html body .dshPv_toolbar {
+  background-color: color-mix(in srgb, #ffffff 80%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(var(--dsh-acrylic-saturate));
+  backdrop-filter: blur(20px) saturate(var(--dsh-acrylic-saturate));
+}
+html body[data-ds-dark-theme] .dshPv_toolbar {
+  background-color: color-mix(in srgb, #16181c 84%, transparent);
+}
+
 /* ── §8  降级 ────────────────────────────────────────────────────────────
  * `light-dark()` 或 `color-mix()` 不可用时（很老的引擎），令牌会解析失败 ——
  * 那时界面保持 DSH 原本的纯色，**不会坏**，只是没有亚克力效果。

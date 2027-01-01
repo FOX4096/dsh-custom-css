@@ -37,6 +37,7 @@
 - 设置→通用的 CSS 编辑器：工具条「放大编辑 / 收起编辑」给 `.dshCc_editorWrap` 加 `.dshCc_editorFull`（`height:min(72vh,720px)`），文本/保存状态不变，Esc 收起；不用 fixed 浮层，避开设置对话框的 transform/overflow 坑。
 - 可选 MCP：`lib/mcp-server.js` 是零依赖 stdio JSON-RPC 服务（newline-delimited），`lib/index.js` 的 `apply` 在 `mcpManager` 存在时 `register('custom-css', { transport:'stdio', command: process.execPath, args:[mcp-server.js], env:{ DSH_HOME } })`；无 `mcpManager` 的环境自动跳过。工具 9 个：list_sheets / read_sheet / write_sheet / activate_sheet / set_sheet_enabled / get_wallpaper / update_wallpaper / get_settings / update_settings；写入复用 host 的路径校验、快照与 1MB 上限，只操作扩展自己的 `custom-css` 目录。`node tests/mcp-smoke.mjs` 用真实子进程握手并跑全工具与拒绝路径。
 - 账号菜单宽度跟随（`fitMenuToTrigger`）：只在触发器宽度 ≥160px 且视口 ≥900px 时复制触发器宽度；折叠成 36px 图标栏或窄屏下直接跳过并清掉之前写入的内联宽度，让菜单用自然宽度（实测 171px，设置 / 意见反馈 / 登录 文字不再被裁成图标）。
+- 另两套主题（`examples/acrylic.css` 与真实存储 `aurora-nexus.css`）按同一轮官方组件预览审计升级：acrylic 修 `Tag[data-tone=solid]` 文字实色（浅白/深墨）、深色选中分页改深字、sticky 画廊工具条 80% 底 + 20px 毛玻璃（并把 `.dshPv_toolbar` 加入 §5b 的 backdrop-filter 放行名单）；aurora 把过期 `#dsh-custom-css-textarea` 演示样式换成当前 `.dshCc_editorWrap/.dshCc_editor` 选择器、深色选中分页改深字、工具条 96% 底；画廊 HoverCard 样例加官方 `surfaceTheme` 类，非 PRTS 主题不再深底深字。
 - PRTS §3 `--dsw-specific-sidebar-nav-item-active-accent` 是 QuestionComposer 推荐徽标的底色（不是文字色），必须映射 accent-subtle；若映射为 accent，会与徽标文字色 `--dsw-alias-button-info-fill`（同为 accent）重合，只显示纯色方块、看不到「推荐」。
 - `shared/`：随包发布的样式基座，`shared/sync.mjs --check` 会核对源块与产物是否一致。
 - `tests/`：四套冒烟（loader / host-api / probe-strict / mcp）+ 八个审计 + `visual-probe.mjs`（CDP 真机探针）。
