@@ -14,7 +14,7 @@
  *    DSH 0.4 把背景类令牌定义在 html body（特异性 0,1,2），只写 body 会输。
  * 3) 形状与组件也按 PRTS：按钮/面板方角（radius 0/2px）+ 600 字重按钮；§8 侧栏随主题（浅色=档案纸白沿用 PRTS 浅色令牌，仅深色 body[data-ds-dark-theme] 才切成终端深色 chrome；变量挂在 display:contents 的插槽上、外观画到直接子元素）；
  *    §9 给输入/对话框/菜单/列表/输入区/代码块/表格加 1px 描边与 accent 顶线；§10 用稳定钩子（role / aria-* / data-slot，必要时才用类名后缀）做组件级覆盖：
- *    链接、开关、页签/导航、键帽、标题与 hero 标题、hr、复选/单选、标签/徽标、卡片、外观选择卡、下拉触发器、菜单项/列表选项；§11 给自有扩展的 dshUi_* / dshCc_* 组件库补上同一套 PRTS 按钮、分段控件、下拉触发器、输入框与滑块规格，并把自有代码编辑器的外层框与内部透明 textarea/pre 分层整理、隐藏输入层滚动条。；§12 补官方 Tag/Pill 的方角与 600 字重（颜色仍走 tone 令牌）；§13 给官方设置页的模块级按钮（模型/Agent 预设）补 600 字重与辅助模型下拉的方角描边；§14 把官方快捷键弹层的搜索框合成单层 PRTS 方角输入（外框 surface + 1px 线，内部 input 透明无边框）。只改外观，不改字号/内边距/布局。
+ *    链接、开关、页签/导航、键帽、标题与 hero 标题、hr、复选/单选、标签/徽标、卡片、外观选择卡、下拉触发器、菜单项/列表选项；§11 给自有扩展的 dshUi_* / dshCc_* 组件库补上同一套 PRTS 按钮、分段控件、下拉触发器、输入框与滑块规格，并把自有代码编辑器的外层框与内部透明 textarea/pre 分层整理、隐藏输入层滚动条。；§12 补官方 Tag/Pill 的方角与 600 字重（颜色仍走 tone 令牌）；§13 给官方设置页的模块级按钮（模型/Agent 预设）补 600 字重与辅助模型下拉的方角描边；§14 把官方快捷键弹层的搜索框合成单层 PRTS 方角输入（外框 surface + 1px 线，内部 input 透明无边框）；§15 官方 Tooltip 改 PRTS 反色提示（方角、md 阴影，浅色深底浅字/深色浅底深字）。只改外观，不改字号/内边距/布局。
  * 4) 终端底纹在 body::before 画（fixed、z-index:-1、pointer-events:none），取 PRTS 的 --ak-grid-color。生成器在 Temp/prts-src/gen-theme.mjs，改生成器后重跑，不手改产物。
  * ══════════════════════════════════════════════════════════════════════════ */
 
@@ -856,4 +856,18 @@ html body [role="dialog"] [class$="_searchField"] input, html body [role="dialog
 }
 html body [role="dialog"] [class$="_searchField"] input::placeholder, html body [role="dialog"] [class*="_searchField "] input::placeholder {
   color: var(--dsh-prts-fg-3) !important;
+}
+
+/* ── §15  官方 Tooltip（role="tooltip"）：PRTS .ak-tooltip 的反色提示框 ──
+ * 实测模型页「?」悬停：角色 tooltip 的 GmDIwq_bubble 是 surface-3 浅灰底 rgb(235,235,235) + 深灰字，只是普通浅色浮层，不是 PRTS 提示。
+ * PRTS tokens：提示框用 inverse 底 + inverse 前景，方角、无边框、md 阴影。用 fg 作底、canvas 作字：浅色为深墨底浅字，深色为浅底深字。 */
+html body [role="tooltip"] {
+  background-color: var(--dsh-prts-fg) !important;
+  color: var(--dsh-prts-canvas) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+}
+html body [role="tooltip"] * {
+  color: inherit !important;
 }
