@@ -39,7 +39,12 @@ jobs:
       - name: Install DSH
         shell: pwsh
         run: |
-          npm install -g @deepseek-ai/dsh
+          # DSH 只发预发布版（0.x-rc / alpha）。npm 的 `*` 范围在 semver 里不匹配预发布版本，
+          # GitHub runner 的 npm 会把不指定 tag 的安装解析成 @* → ETARGET（本工作流因此自 2026-11 起一直红）。
+          # 显式写 @latest：npm 直接取 dist-tags.latest 指向的具体版本，不走 `*` 范围。
+          npm --version
+          npm config get registry
+          npm install -g @deepseek-ai/dsh@latest
           $root = (npm root -g).Trim()
           $bin = Join-Path $root '@deepseek-ai\dsh\lib\bin.js'
           Write-Host "global root: $root"
