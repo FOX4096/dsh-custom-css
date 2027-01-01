@@ -10,11 +10,12 @@
  *
  * ═══ 四条做法（和 acrylic.css 同源，改之前先读）═══
  * 1) 令牌优先：把 DSH 的 --dsw-* 重新指向 PRTS 语义令牌（§1–§5）；不靠逐个控件覆盖，整片界面先跟着变。
- * 2) 深浅两套都写在 body 上；选择器必须写 `html body, html body[data-ds-dark-theme]` ——
- *    DSH 0.4 把背景类令牌定义在 html body（特异性 0,1,2），只写 body 会输。
+ * 2) 深浅两套都写在 body 上；选择器主体写 `html body, html body[data-ds-dark-theme]` 压过官方/插件样式。
+ *    但 bg-base / bg-layer-1 / bg-layer-2 / bg-module-platform 四个令牌单独用 `body, body[data-ds-dark-theme]`：
+ *    自定义壁纸插件的同名令牌写在 `html body` 上（按「界面浓度」重算透明色），这层必须让壁纸规则能胜出，否则壁纸被不透明画布盖住。
  * 3) 形状与组件也按 PRTS：按钮/面板方角（radius 0/2px）+ 600 字重按钮；§8 侧栏随主题（浅色=档案纸白沿用 PRTS 浅色令牌，仅深色 body[data-ds-dark-theme] 才切成终端深色 chrome；变量挂在 display:contents 的插槽上、外观画到直接子元素）；
  *    §9 给输入/对话框/菜单/列表/输入区/代码块/表格加 1px 描边与 accent 顶线；§10 用稳定钩子（role / aria-* / data-slot，必要时才用类名后缀）做组件级覆盖：
- *    链接、开关、页签/导航、键帽、标题与 hero 标题、hr、复选/单选、标签/徽标、卡片、外观选择卡、下拉触发器、菜单项/列表选项；§11 给自有扩展的 dshUi_* / dshCc_* 组件库补上同一套 PRTS 按钮、分段控件、下拉触发器、输入框与滑块规格，并把自有代码编辑器的外层框与内部透明 textarea/pre 分层整理、隐藏输入层滚动条。；§12 补官方 Tag/Pill 的方角与 600 字重（颜色仍走 tone 令牌）；§13 给官方设置页的模块级按钮（模型/Agent 预设）补 600 字重与辅助模型下拉的方角描边；§14 把官方快捷键弹层的搜索框合成单层 PRTS 方角输入（外框 surface + 1px 线，内部 input 透明无边框）；§15 官方 Tooltip 改 PRTS 反色提示（方角、md 阴影，浅色深底浅字/深色浅底深字；内部 kbd 键帽按反色前景混出半透明底/描边，避免浅底浅字）。只改外观，不改字号/内边距/布局。
+ *    链接、开关、页签/导航、键帽、标题与 hero 标题、hr、复选/单选、标签/徽标、卡片、外观选择卡、下拉触发器、菜单项/列表选项；§11 给自有扩展的 dshUi_* / dshCc_* 组件库补上同一套 PRTS 按钮、分段控件、下拉触发器、输入框与滑块规格，并把自有代码编辑器的外层框与内部透明 textarea/pre 分层整理、隐藏输入层滚动条。；§12 补官方 Tag/Pill 的方角与 600 字重（颜色仍走 tone 令牌）；§13 给官方设置页的模块级按钮（模型/Agent 预设）补 600 字重与辅助模型下拉的方角描边；§14 把官方快捷键弹层的搜索框合成单层 PRTS 方角输入（外框 surface + 1px 线，内部 input 透明无边框）；§15 官方 Tooltip 改 PRTS 反色提示（方角、md 阴影，浅色深底浅字/深色浅底深字；内部 kbd 键帽按反色前景混出半透明底/描边，并清掉官方 ShortcutKeys joined 组的实底、+ 分隔符透明，避免整组快捷键显示成空白块）。只改外观，不改字号/内边距/布局。
  * 4) 终端底纹在 body::before 画（fixed、z-index:-1、pointer-events:none），取 PRTS 的 --ak-grid-color。生成器在 Temp/prts-src/gen-theme.mjs，改生成器后重跑，不手改产物。
  * ══════════════════════════════════════════════════════════════════════════ */
 
@@ -111,9 +112,6 @@ html body[data-ds-dark-theme] {
 html body,
 html body[data-ds-dark-theme] {
   /* 背景 / 表面 */
-  --dsw-alias-bg-base: var(--dsh-prts-canvas);
-  --dsw-alias-bg-layer-1: var(--dsh-prts-surface);
-  --dsw-alias-bg-layer-2: var(--dsh-prts-surface-2);
   --dsw-alias-bg-layer-3: var(--dsh-prts-surface-3);
   --dsw-alias-bg-inset: var(--dsh-prts-inset);
   --dsw-alias-bg-document-preview: var(--dsh-prts-inset);
@@ -123,7 +121,6 @@ html body[data-ds-dark-theme] {
   --dsw-alias-bg-mask-3: var(--dsh-prts-overlay);
   --dsw-alias-bg-mask-drop: var(--dsh-prts-surface-2);
   --dsw-alias-bg-mask-photo: var(--dsh-prts-overlay);
-  --dsw-alias-bg-module-platform: var(--dsh-prts-surface);
   --dsw-alias-bg-multi-select: var(--dsh-prts-surface-2);
   --dsw-alias-bg-overlay: var(--dsh-prts-surface-3);
   --dsw-alias-bg-presentation-stage: var(--dsh-prts-canvas);
@@ -269,6 +266,19 @@ html body[data-ds-dark-theme] {
   --dsw-alias-illustration-inset: var(--dsh-prts-surface-2);
   --dsw-alias-illustration-shadow: var(--dsh-prts-line);
   --dsw-alias-illustration-surface: var(--dsh-prts-surface);
+}
+
+/* ── §2b  自定义壁纸兼容：这四个背景令牌让壁纸插件按「界面浓度」接管 ─────────
+ * 壁纸样式在用户样式之前注入，但选择器是 html body / html body[data-ds-dark-theme]（0,0,2 / 0,1,2）。
+ * 这里改用与 DSH 默认令牌同级的 body / body[data-ds-dark-theme]（0,0,1 / 0,1,1），用户样式加载在 DSH 之后，
+ * 无壁纸时仍是 PRTS 底色；有壁纸时壁纸规则更具体，bg-base / layer-1 / layer-2 / module-platform 会变成
+ * 按浓度混出的半透明色，主画布才能透出壁纸。其余令牌仍在 §2 的 html body 级覆盖。 */
+body,
+body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: var(--dsh-prts-canvas);
+  --dsw-alias-bg-layer-1: var(--dsh-prts-surface);
+  --dsw-alias-bg-layer-2: var(--dsh-prts-surface-2);
+  --dsw-alias-bg-module-platform: var(--dsh-prts-surface);
 }
 
 /* ── §3  DSH specific 令牌（侧栏/菜单/气泡/输入框/向导） ──────────────────── */
@@ -485,16 +495,19 @@ html body ::-webkit-scrollbar-track {
 /* 链接 */
 html body a { color: var(--dsh-prts-link); }
 html body a:hover { color: var(--dsh-prts-link-hover); }
-/* 开关：DSH 有两代实现。原生 [role="switch"] 按钮本身就是轨道；插件的 .dshUi_switch 是「轨道 + 文字」的外壳，
- * 外壳不能整块填 accent（实测会把「已启用」文字也刷在蓝底上）。 */
-html body [role="switch"]:not(.dshUi_switch) {
+/* 开关：DSH 有两代实现。原生 Switch 的 class 含 _switch（如 ExgUHG_switch），按钮本身就是轨道；
+ * 不要用裸 [role="switch"]：插件的可点按钮「停用插件」也带 role=switch，会被误染成实底（实测黑字压蓝底）。
+ * 轨道描边用 inset box-shadow 而不是 border——border 会挤掉 2px 内边距，使 36×20 开关的 16px 滑块在右端贴边（实测 x=1366..1382 顶到右边框）。
+ * 插件的 .dshUi_switch 是「轨道 + 文字」的外壳，外壳透明，只给子轨道上色；滑块方角。 */
+html body [role="switch"][class*="_switch"]:not(.dshUi_switch) {
   border-radius: 0 !important;
-  border: 1px solid var(--dsh-prts-line-strong) !important;
+  border: 0 !important;
+  box-shadow: inset 0 0 0 1px var(--dsh-prts-line-strong) !important;
   background-color: var(--dsh-prts-inset) !important;
 }
-html body [role="switch"]:not(.dshUi_switch)[aria-checked="true"] {
+html body [role="switch"][class*="_switch"]:not(.dshUi_switch)[aria-checked="true"] {
   background-color: var(--dsh-prts-accent) !important;
-  border-color: var(--dsh-prts-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--dsh-prts-accent) !important;
 }
 /* 插件自绘开关：外壳透明方角，只给子轨道上色；滑块方角。 */
 html body .dshUi_switch {
@@ -876,6 +889,22 @@ html body [role="tooltip"] * {
 html body [role="tooltip"] kbd {
   background: color-mix(in srgb, currentColor 12%, transparent) !important;
   border-color: color-mix(in srgb, currentColor 35%, transparent) !important;
+  color: inherit !important;
+  box-shadow: none !important;
+}
+/* 快捷键组合的外层（官方 ShortcutKeys 的 joined）：官方底用 tooltip-key-bg，在反色提示框里是一块实白/实浅底，
+ * 会把里面继承反色的字整块盖成空白。只留每个 kbd 的半透明键帽；+ 分隔符还原成纯文字。 */
+html body [role="tooltip"] [class*="_keys"] {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  height: auto !important;
+}
+html body [role="tooltip"] kbd[class*="_separator"] {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
   color: inherit !important;
   box-shadow: none !important;
 }
