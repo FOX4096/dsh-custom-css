@@ -961,10 +961,10 @@ async function main() {
   assert.deepStrictEqual([...host.mod.inject], ['slots'], 'exports.inject must declare the slots service');
 
   assert.deepStrictEqual(
-    host.waits, ['settings.general.item', 'plugins.detail.section', 'plugins.detail.section', 'plugins.detail.section'],
-    'apply waits for the General item seat and registers three sections on this plugin\'s own page',
+    host.waits, ['settings.general.item', 'plugins.detail.section', 'plugins.detail.section', 'plugins.tab'],
+    'apply waits for the General item, two detail sections and the plugins top-level tab seat',
   );
-  assert.strictEqual(host.registrations.length, 4, 'apply registers the row and three sections');
+  assert.strictEqual(host.registrations.length, 4, 'apply registers the row, two sections and one plugins.tab entry');
   assert.strictEqual(host.registrations[0].options.id, 'custom-css');
   assert.strictEqual(host.registrations[0].options.order, 12, 'order 12 sits below Appearance (10) and Font size (11)');
   assert.strictEqual(host.registrations[0].options.registrant, 'dsh-custom-css');
@@ -975,10 +975,14 @@ async function main() {
   assert.strictEqual(host.registrations[2].options.id, 'custom-css-wallpaper-settings');
   assert.strictEqual(host.registrations[2].options.registrant, 'dsh-custom-css');
   assert.strictEqual(typeof host.registrations[2].component, 'function', 'the settings section must be a component');
+  assert.strictEqual(host.registrations[3].options.name, 'plugins.tab', 'the preview is a plugins top-level tab, not a detail section');
   assert.strictEqual(host.registrations[3].options.id, 'custom-css-component-preview');
-  assert.strictEqual(host.registrations[3].options.order, 22, 'the component preview sits below the wallpaper sections');
+  assert.strictEqual(host.registrations[3].options.order, 30, 'the preview tab sits after the Installed tab');
+  assert.strictEqual(host.registrations[3].options.locale, 'custom-css', 'the tab label is localized under the plugin namespace');
+  assert.strictEqual(typeof host.registrations[3].options.label, 'function', 'the plugins.tab label is resolved through the locale');
+  assert.strictEqual(host.registrations[3].options.label(), '官方组件预览');
   assert.strictEqual(host.registrations[3].options.registrant, 'dsh-custom-css');
-  assert.strictEqual(typeof host.registrations[3].component, 'function', 'the preview section must be a component');
+  assert.strictEqual(typeof host.registrations[3].component, 'function', 'the preview tab must be a component');
   // The page reads 「壁纸 → 壁纸设置 → 官方组件预览」, which is an order contract between sections and
   // nothing else: the seat sorts by order, and equal orders would leave the reading order to
   // registration timing.
@@ -1129,7 +1133,7 @@ async function main() {
         throw new Error('unexpected request: ' + url);
       },
     });
-    assert.strictEqual(healthySeat.registrations.length, 4, 'a live seat registers the row and the three detail sections');
+    assert.strictEqual(healthySeat.registrations.length, 4, 'a live seat registers the row, two detail sections and the preview tab');
     assert.strictEqual(healthySeat.registrations[0].options.id, 'custom-css', 'the row keeps its seat id');
     assert.ok(
       healthySeat.timers.every(entry => entry.ms !== 3000 || entry.cancelled),

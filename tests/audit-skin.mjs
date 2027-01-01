@@ -187,6 +187,23 @@ if (stat.important > IMPORTANT_BUDGET) {
 		+ `检查是否又在跟 DSH 抢优先级（合法用途只有上面注释里的四类）。`);
 }
 
+/**
+ * PRTS §3 的「推荐」徽标：QuestionComposer .badge 用 active-accent 作底色、button-info-fill 作文字色。
+ * 两者若解析成同一个值（曾经都写成 var(--dsh-prts-accent)），徽标只剩一个纯色方块、看不到「推荐」。
+ * 这里静态核对：所有 active-accent 声明都不能与 button-info-fill 的值相同。
+ */
+const prts = readFileSync(path.join(REPO, 'examples', 'prts-terminal.css'), 'utf8');
+const badgeText = [...prts.matchAll(/--dsw-alias-button-info-fill\s*:\s*([^;]+);/g)].map(m => m[1].trim());
+const badgeBg = [...prts.matchAll(/--dsw-specific-sidebar-nav-item-active-accent\s*:\s*([^;]+);/g)].map(m => m[1].trim());
+if (badgeText.length === 0 || badgeBg.length === 0) {
+	problems.push('PRTS 主题缺少「推荐」徽标的 token（button-info-fill / sidebar-nav-item-active-accent）');
+}
+for (const bg of badgeBg) {
+	if (badgeText.includes(bg)) {
+		problems.push(`PRTS「推荐」徽标底色与文字色同为 ${bg}，会只剩纯色方块；active-accent 应映射 accent-subtle 而不是 accent`);
+	}
+}
+
 /** 动态部分：读浏览器导出的快照。 */
 const dumpIndex = process.argv.indexOf('--dump');
 if (dumpIndex >= 0) {

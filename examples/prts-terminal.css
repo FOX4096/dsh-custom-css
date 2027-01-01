@@ -299,7 +299,7 @@ html body[data-ds-dark-theme] {
   --dsw-specific-sidebar-glass-fill: var(--dsh-prts-surface);
   --dsw-specific-sidebar-glass-hover: var(--dsh-prts-surface-2);
   --dsw-specific-sidebar-nav-item-active: var(--dsh-prts-accent-subtle);
-  --dsw-specific-sidebar-nav-item-active-accent: var(--dsh-prts-accent);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--dsh-prts-accent-subtle);
   --dsw-specific-sidebar-right-flash: var(--dsh-prts-hover);
   --dsw-specific-sidebar-tint: var(--dsh-prts-surface);
   --dsw-specific-sidebar-wash-bottom: var(--dsh-prts-canvas);
@@ -391,7 +391,7 @@ html body[data-ds-dark-theme] [data-slot="sidebar"] {
   --dsw-specific-sidebar-wash-top: #0f0f10;
   --dsw-specific-sidebar-wash-bottom: #0f0f10;
   --dsw-specific-sidebar-nav-item-active: rgba(24, 209, 255, 0.12);
-  --dsw-specific-sidebar-nav-item-active-accent: #18d1ff;
+  --dsw-specific-sidebar-nav-item-active-accent: rgba(24, 209, 255, 0.12);
   --dsw-alias-label-primary: #f0f0f0;
   --dsw-alias-label-secondary: #c9c9c9;
   --dsw-alias-label-tertiary: #8d8d8d;
