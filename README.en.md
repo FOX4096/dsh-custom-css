@@ -81,7 +81,7 @@ The full documentation is currently written in Chinese — start with [`docs/ind
 
 ## Feedback
 
-Found a bug, have an idea, or just tried it and want to say how it felt? Open an issue and pick a template: [Bug report](https://github.com/FOX4096/dsh-custom-css/issues/new?template=bug_report.yml) · [Feature request](https://github.com/FOX4096/dsh-custom-css/issues/new?template=feature_request.yml) · [Usage feedback](https://github.com/FOX4096/dsh-custom-css/issues/new?template=usage_feedback.yml) — a one-line note is fine, even if it is not a bug. You can also vote 「好用 / 不推荐」 on the [dshfind page](https://dshfind.com/zh/plugins/FOX4096/dsh-custom-css).
+Found a bug, have an idea, or just tried it and want to say how it felt? Open an issue and pick a template: [Bug report](https://github.com/FOX4096/dsh-custom-css/issues/new?template=bug_report.yml) · [Feature request](https://github.com/FOX4096/dsh-custom-css/issues/new?template=feature_request.yml) · [Usage feedback](https://github.com/FOX4096/dsh-custom-css/issues/new?template=usage_feedback.yml) — a one-line note is fine, even if it is not a bug. You can also vote 「好用 / 不推荐」 on the [dshfind page](https://dshfind.com/zh/plugins/FOX4096/dsh-custom-css). Every issue is read; fixes that land are listed in CHANGELOG, and if something is out of scope for now I will say why.
 
 ## Compatibility & license
 

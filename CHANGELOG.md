@@ -6,6 +6,7 @@
 
 - **反馈入口**：插件详情页「壁纸设置 → 关于 → 链接」新增「反馈 / 提建议」（英文「Feedback / Ideas」），直达 GitHub Issue 模板选择页；中英文 README 增加反馈说明与入口；`.github/ISSUE_TEMPLATE/` 新增低门槛「使用反馈」模板（只需填「用起来怎么样 / 哪里卡住了」，不是 Bug 也欢迎）。
 - **门面与展示**：中英文 README 首屏改成「界面工作台」定位（不会写 CSS 也能一键换主题、换壁纸；会写 CSS 更顺手；AI 可帮调样式）；新增 7 张真实界面截图（`media/screenshots/`）与 10 秒演示 `media/demo.gif`；GitHub About、topics（新增 wallpaper / ui-customization / theme-switcher / mcp / ai）与 homepage 更新为 dshfind 详情页。
+- **反馈处理约定**：中英文 README 的反馈说明补上「每条都会看；能修的进 CHANGELOG，暂缓 / 做不了的说明原因」。
 
 ## 0.14.1 — 分页记忆 · 重置回 PRTS 默认主题 · MCP prompts 与 expectedRev
 

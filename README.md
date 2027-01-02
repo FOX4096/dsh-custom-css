@@ -177,7 +177,7 @@ dsh plugin --profile web add dsh-custom-css
 - 想改代码：[CONTRIBUTING.md](./CONTRIBUTING.md)（本地跑起来、硬约束、发版流程）
 - 想知道内部怎么转：[开发](./docs/development.md) · [测试与巡检](./docs/testing.md)
 - 想直接看效果：[`examples/acrylic.css`](./examples/acrylic.css)（亚克力皮肤） · [`examples/showcase.css`](./examples/showcase.css)（最小示例）
-- 用过之后：欢迎在 [Issue 模板选择页](https://github.com/FOX4096/dsh-custom-css/issues/new/choose) 选「使用反馈」留一句（不是 Bug 也可以，一句话就行）；也可以在 [dshfind 详情页](https://dshfind.com/zh/plugins/FOX4096/dsh-custom-css) 点「好用 / 不推荐」。
+- 用过之后：欢迎在 [Issue 模板选择页](https://github.com/FOX4096/dsh-custom-css/issues/new/choose) 选「使用反馈」留一句（不是 Bug 也可以，一句话就行）；也可以在 [dshfind 详情页](https://dshfind.com/zh/plugins/FOX4096/dsh-custom-css) 点「好用 / 不推荐」。每条都会看；能修的会写进 CHANGELOG，暂时做不了或要缓一缓的会说明原因。
 - 安全问题：见 [SECURITY.md](./SECURITY.md) 的私密渠道
 
 改动记录见 [CHANGELOG.md](./CHANGELOG.md)。
