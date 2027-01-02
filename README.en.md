@@ -57,6 +57,7 @@ The full documentation is currently written in Chinese — start with [`docs/ind
 - [Editor](./docs/editor.md) · [Element picker](./docs/picker.md) · [Rule panel](./docs/rule-panel.md)
 - [Wallpaper](./docs/wallpaper.md) · [Authoring API](./docs/authoring-api.md) · [i18n](./docs/i18n.md)
 - [Compatibility](./docs/compat.md) · [Host API](./docs/api-host.md) · [Development](./docs/development.md)
+- [AI CSS prompt for MCP](./docs/ai-css-prompt.md) — ready-to-paste prompt, MCP workflow and DSH pitfalls (Chinese & English)
 
 ## Compatibility & license
 
