@@ -2,7 +2,7 @@
 
 给接手的人（或下一个会话的自己）：**现状、怎么验、哪些地方别再翻烧饼、还剩什么**。
 
-> 写这份文档时的状态：`package.json` = **0.14.2**（0.14.2 新增界面工作台门面与反馈入口、AI「让 AI 帮你调」设置卡片与 `/ai-prompt`、命令式 AI 技能 `dsh-css-from-web` / `dsh-css-from-image` / `dsh-css-theme`，**待发版**；0.14.1 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.1`，publish workflow `53247809859` success；0.14.0 已发布，tag `v0.14.0`），`loader-smoke` 全绿、
+> 写这份文档时的状态：`package.json` = **0.14.2**（0.14.2 新增界面工作台门面与反馈入口、AI「让 AI 帮你调」设置卡片与 `/ai-prompt`、命令式 AI 技能 `dsh-css-from-web` / `dsh-css-from-image` / `dsh-css-theme`，**已发布**（2027-01-02，tag `v0.14.2`，publish workflow `53259779145` success；发布提交 `afbb193f77e937b76d9f5c9f32f8c2398d3978f5`，main 上同内容的 rebase 提交 `1f7f4299895b905ea28da7cbbcdad1ad906459bb` 含 compat 自动更新）；0.14.1 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.1`，publish workflow `53247809859` success；0.14.0 已发布，tag `v0.14.0`），`loader-smoke` 全绿、
 > 八个审计逐个通过。host 半改过，验收前先重启 dsh。
 > 后面几节的提交号是历史锚点，不再随发版更新。
 
