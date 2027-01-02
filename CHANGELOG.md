@@ -2,13 +2,24 @@
 
 本文件记录 `dsh-custom-css` 的用户可见变更。版本号跟随 `package.json`。
 
-## 未发布
+## 0.14.2 — 界面工作台 · 反馈入口 · 命令式 AI 技能
 
-- **反馈入口**：插件详情页「壁纸设置 → 关于 → 链接」新增「反馈 / 提建议」（英文「Feedback / Ideas」），直达 GitHub Issue 模板选择页；中英文 README 增加反馈说明与入口；`.github/ISSUE_TEMPLATE/` 新增低门槛「使用反馈」模板（只需填「用起来怎么样 / 哪里卡住了」，不是 Bug 也欢迎）。
-- **门面与展示**：中英文 README 首屏改成「界面工作台」定位（不会写 CSS 也能一键换主题、换壁纸；会写 CSS 更顺手；AI 可帮调样式）；新增 7 张真实界面截图（`media/screenshots/`）与 10 秒演示 `media/demo.gif`；GitHub About、topics（新增 wallpaper / ui-customization / theme-switcher / mcp / ai）与 homepage 更新为 dshfind 详情页。
-- **反馈处理约定**：中英文 README 的反馈说明补上「每条都会看；能修的进 CHANGELOG，暂缓 / 做不了的说明原因」。
-- **命令式 AI 技能（Skills）**：随包新增 `skills/dsh-css-from-web`、`skills/dsh-css-from-image`、`skills/dsh-css-theme`（各含 `SKILL.md`）与共享 `skills/_shared/reference.md`（参考读取流程、外部组件库令牌→DSH `--dsw-*` 映射、DSH 坑、写入/回滚、版权与可访问性规则）；插件 host 在 DSH 提供 `skills` 服务时用 `ctx.skills.register(...)` 自动注册（`source: runtime`、provider `dsh-custom-css`、用户与模型均可调用）；没有 `skills` 服务时自动跳过，支持手动复制 `skills/` 到 `~/.dsh/skills/`。设置页 AI 卡片提示命令用法，README 中英与 `docs/skills.md`、`docs/ai-css-prompt.md` 同步说明；插件自身仍不联网、不新增运行时依赖、MCP 9 个工具不变。
-- **让 AI 帮你调（设置卡片）**：插件详情页「壁纸设置」新增「让 AI 帮你调」分组：输入想法或点 5 个示例（终端绿 / 护眼暖色 / 磨砂侧栏 / 圆角按钮 / 更大字号），点「复制提示词」即可把 `docs/ai-css-prompt.md` 的中文模板（`{{TASK}}` 已替换）复制到剪贴板；宿主新增 `GET /dsh-custom-css/ai-prompt` 与 MCP `operate_css` 共用同一份模板，`/about` 增加 `mcp` 注册状态并在卡片里提示 MCP 已就绪；README 中英文加 AI 卡片截图，`docs/ai-css-prompt.md` 加免 MCP 使用说明。
+从「自定义 CSS 编辑器」走到「界面工作台」：门面与真实截图补齐，反馈入口铺好，AI 可以直接一句话或一条命令按网页、组件库、截图来换肤。
+
+### ✨ 门面与反馈
+
+- **界面工作台门面**：中英文 README 首屏重写（不会写 CSS 也能一键换主题、换壁纸；会写 CSS 更顺手；AI 可帮调），新增 8 张真实界面截图与 10 秒演示 `media/demo.gif`；GitHub About 改为界面工作台文案，topics 新增 `wallpaper` / `ui-customization` / `theme-switcher` / `mcp` / `ai`，homepage 指向 dshfind 详情页。
+- **反馈入口**：插件详情页「壁纸设置 → 关于 → 链接」新增「反馈 / 提建议」（英文 `Feedback / Ideas`），直达 GitHub Issue 模板选择页；中英文 README 加反馈入口与说明；新增低门槛 `.github/ISSUE_TEMPLATE/usage_feedback.yml`「使用反馈」模板（只需填「用起来怎么样 / 哪里卡住了」，不是 Bug 也欢迎）；README 写明「每条都会看；能修的进 CHANGELOG，暂缓 / 做不了的说明原因」。
+
+### 🤖 AI：一句话与命令式换肤
+
+- **「让 AI 帮你调」设置卡片**：插件详情页「壁纸设置」新增分组：输入想法或点 5 个示例（终端绿 / 护眼暖色 / 磨砂侧栏 / 圆角按钮 / 更大字号），点「复制提示词」把 `docs/ai-css-prompt.md` 的中文模板（`{{TASK}}` 已替换）复制到剪贴板；宿主新增 `GET /dsh-custom-css/ai-prompt`，与 MCP `operate_css` 共用同一份模板；`/about` 增加 `mcp` 注册状态并在卡片里提示 MCP 已就绪。
+- **命令式 AI 技能（Skills）**：随包新增 `skills/dsh-css-from-web`（组件库网页或任意网页风格）、`skills/dsh-css-from-image`（截图/参考图）、`skills/dsh-css-theme`（按描述写/改主题）与共享 `skills/_shared/reference.md`（参考读取流程、外部组件库令牌 → DSH `--dsw-*` 映射、DSH 常见坑、写入/回滚、版权与可访问性规则）。插件 host 在 DSH 提供 `skills` 服务时用 `ctx.skills.register(...)` 自动注册（`source: runtime`、provider `dsh-custom-css`，用户与模型都可调用），在 DSH 会话里输入 `/dsh-css-from-web`、`/dsh-css-from-image` 或 `/dsh-css-theme` 即可触发；无 `skills` 服务的旧宿主自动跳过，也可把包内 `skills/` 复制到 `~/.dsh/skills/`。**插件自身不联网、不抓网页、不读图**：由 AI 用它自己的网页/视觉能力读取参考再写原创 CSS；MCP 9 个工具保持不变，无新增运行时依赖。
+
+### 🧪 测试与验证
+
+- 新增/扩展测试：`loader-smoke`（AI 卡片示例填充、`/ai-prompt` 模板替换、剪贴板复制与成功状态、命令提示文案、反馈链接），`host-api-smoke`（`/ai-prompt` 与 `about.mcp`，`ctx.skills` 注册 3 个技能及无 `skills` 服务的降级），均做反向验证（撤掉对应实现后断言失败）。
+- 13 项 audit / smoke / sync 与 skills 校验全部通过（docs 42 个 markdown）；`npm pack` 69 个文件，含 4 个 `skills/` 文件与 `docs/ai-css-prompt.md`，`media/` 截图/GIF 与本地 `LOCAL_README.md` 不打进 npm 包；真实 dev 3081 验证：`/dsh-css` 斜杠列表出现 3 个技能命令、AI 卡片复制内容 2464 字节含任务与 `--dsw-*` 且无 `{{TASK}}` 占位符。
 
 ## 0.14.1 — 分页记忆 · 重置回 PRTS 默认主题 · MCP prompts 与 expectedRev
 
