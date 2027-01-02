@@ -5,6 +5,8 @@
 > 写这份文档时的状态：`package.json` = **0.14.2**（0.14.2 新增界面工作台门面与反馈入口、AI「让 AI 帮你调」设置卡片与 `/ai-prompt`、命令式 AI 技能 `dsh-css-from-web` / `dsh-css-from-image` / `dsh-css-theme`，**已发布**（2027-01-02，tag `v0.14.2`，publish workflow `53259779145` success；发布提交 `afbb193f77e937b76d9f5c9f32f8c2398d3978f5`，main 上同内容的 rebase 提交 `1f7f4299895b905ea28da7cbbcdad1ad906459bb` 含 compat 自动更新）；0.14.1 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.1`，publish workflow `53247809859` success；0.14.0 已发布，tag `v0.14.0`），`loader-smoke` 全绿、
 > 八个审计逐个通过。host 半改过，验收前先重启 dsh。
 > 后面几节的提交号是历史锚点，不再随发版更新。
+>
+> **main 未发布改动（2027-01-02）**：`examples/prts-terminal.css` 新增 §16 显式保护会话列表状态点（原生实心圆点 + 会话管理插件的蓝色手动未读点），并同步到生成器与本地主题稿；`package.json` 仍为 0.14.2，未发 npm / GitHub Release，`lib/` 与 host 未改。dev 3081 深浅色实测与冲突 / 移除 / 恢复反向验证通过，13 项检查全绿。
 
 ---
 
@@ -44,6 +46,7 @@
 - 账号菜单宽度跟随（`fitMenuToTrigger`）：只在触发器宽度 ≥160px 且视口 ≥900px 时复制触发器宽度；折叠成 36px 图标栏或窄屏下直接跳过并清掉之前写入的内联宽度，让菜单用自然宽度（实测 171px，设置 / 意见反馈 / 登录 文字不再被裁成图标）。
 - 另两套主题（`examples/acrylic.css` 与真实存储 `aurora-nexus.css`）按同一轮官方组件预览审计升级：acrylic 修 `Tag[data-tone=solid]` 文字实色（浅白/深墨）、深色选中分页改深字、sticky 画廊工具条 80% 底 + 20px 毛玻璃（并把 `.dshPv_toolbar` 加入 §5b 的 backdrop-filter 放行名单）；aurora 把过期 `#dsh-custom-css-textarea` 演示样式换成当前 `.dshCc_editorWrap/.dshCc_editor` 选择器、深色选中分页改深字、工具条 96% 底；画廊 HoverCard 样例加官方 `surfaceTheme` 类，非 PRTS 主题不再深底深字。
 - PRTS §3 `--dsw-specific-sidebar-nav-item-active-accent` 是 QuestionComposer 推荐徽标的底色（不是文字色），必须映射 accent-subtle；若映射为 accent，会与徽标文字色 `--dsw-alias-button-info-fill`（同为 accent）重合，只显示纯色方块、看不到「推荐」。
+- PRTS §16 会话列表状态点：DSH 原生实心点靠 `span[class$="_dot"][data-state]` 的 `::after` 画圆（运行圈是独立 spinner 边框环）；§16 在 `[data-slot="sidebar"] [role="treeitem"]` 内用高特异性 `!important` 恢复容器与 `::after`，颜色走现有 `--dsh-prts-success/warning/danger/fg-off`；同时保护 `[data-dsm-dot]` 蓝点为 accent。生成器 `C:/Users/FOX/AppData/Local/Temp/prts-src/gen-theme.mjs` 已同步修改，改后重跑再生，不手改产物。
 - `shared/`：随包发布的样式基座，`shared/sync.mjs --check` 会核对源块与产物是否一致。
 - `tests/`：四套冒烟（loader / host-api / probe-strict / mcp）+ 八个审计 + `visual-probe.mjs`（CDP 真机探针）。
 - `dev/`：开发实例（独立 `DSH_HOME`）、`dsh-alpha`（alpha 版 DSH 的依赖树）。

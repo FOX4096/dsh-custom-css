@@ -15,7 +15,7 @@
  *    自定义壁纸插件的同名令牌写在 `html body` 上（按「界面浓度」重算透明色），这层必须让壁纸规则能胜出，否则壁纸被不透明画布盖住。
  * 3) 形状与组件也按 PRTS：按钮/面板方角（radius 0/2px）+ 600 字重按钮；§8 侧栏随主题（浅色=档案纸白沿用 PRTS 浅色令牌，仅深色 body[data-ds-dark-theme] 才切成终端深色 chrome；变量挂在 display:contents 的插槽上、外观画到直接子元素）；
  *    §9 给输入/对话框/菜单/列表/输入区/代码块/表格加 1px 描边与 accent 顶线；§10 用稳定钩子（role / aria-* / data-slot，必要时才用类名后缀）做组件级覆盖（含 10px 方角 webkit 滚动条；scrollbar-color 仅在不支持该伪元素的 Firefox 兜底）：
- *    链接、开关、页签/导航、键帽、标题与 hero 标题、hr、复选/单选、标签/徽标、卡片、外观选择卡、下拉触发器、菜单项/列表选项；§11 给自有扩展的 dshUi_* / dshCc_* 组件库补上同一套 PRTS 按钮、分段控件、下拉触发器、输入框与滑块规格（滑块改 appearance:none，4px line-strong 轨道 + 16px 方角 accent 滑块，替换原生近黑粗轨/圆滑块），并把自有代码编辑器的外层框与内部透明 textarea/pre 分层整理、隐藏输入层滚动条。；§12 补官方 Tag/Pill 的方角与 600 字重（颜色仍走 tone 令牌）；§13 给官方设置页的模块级按钮（模型/Agent 预设）补 600 字重与辅助模型下拉的方角描边；§14 把官方快捷键弹层的搜索框合成单层 PRTS 方角输入（外框 surface + 1px 线，内部 input 透明无边框）；§15 官方 Tooltip 改 PRTS 反色提示（方角、md 阴影，浅色深底浅字/深色浅底深字；内部 kbd 键帽按反色前景混出半透明底/描边，并清掉官方 ShortcutKeys joined 组的实底、+ 分隔符透明，避免整组快捷键显示成空白块）。只改外观，不改字号/内边距/布局。
+ *    链接、开关、页签/导航、键帽、标题与 hero 标题、hr、复选/单选、标签/徽标、卡片、外观选择卡、下拉触发器、菜单项/列表选项；§11 给自有扩展的 dshUi_* / dshCc_* 组件库补上同一套 PRTS 按钮、分段控件、下拉触发器、输入框与滑块规格（滑块改 appearance:none，4px line-strong 轨道 + 16px 方角 accent 滑块，替换原生近黑粗轨/圆滑块），并把自有代码编辑器的外层框与内部透明 textarea/pre 分层整理、隐藏输入层滚动条。；§12 补官方 Tag/Pill 的方角与 600 字重（颜色仍走 tone 令牌）；§13 给官方设置页的模块级按钮（模型/Agent 预设）补 600 字重与辅助模型下拉的方角描边；§14 把官方快捷键弹层的搜索框合成单层 PRTS 方角输入（外框 surface + 1px 线，内部 input 透明无边框）；§15 官方 Tooltip 改 PRTS 反色提示（方角、md 阴影，浅色深底浅字/深色浅底深字；内部 kbd 键帽按反色前景混出半透明底/描边，并清掉官方 ShortcutKeys joined 组的实底、+ 分隔符透明，避免整组快捷键显示成空白块）；§16 显式保护会话列表状态点：限域在侧栏会话行内，恢复原生实心圆点（_dot[data-state] 容器与 ::after 圆点本体）和会话管理插件的蓝色手动未读点，颜色取自 PRTS 已有 success/warning/danger/fg-off/accent 令牌，不触碰运行中转圈、不改布局。只改外观，不改字号/内边距/布局。
  * 4) 终端底纹在 body::before 画（fixed、z-index:-1、pointer-events:none），取 PRTS 的 --ak-grid-color。生成器在 Temp/prts-src/gen-theme.mjs，改生成器后重跑，不手改产物。
  * ══════════════════════════════════════════════════════════════════════════ */
 
@@ -981,4 +981,55 @@ html body [role="tooltip"] kbd[class*="_separator"] {
   padding: 0 !important;
   color: inherit !important;
   box-shadow: none !important;
+}
+
+/* ── §16  会话列表状态点：显式保护 DSH 原生实心状态点与手动未读蓝点 ──
+ * DSH 的实心状态点是 span[class$="_dot"][data-state]，圆点本体由 ::after 画 6px currentColor 圆；
+ * done/warning/error/idle 的颜色来自 --dsw-alias-state-*，运行中转圈是独立的 spinner 边框环、不走 ::after。
+ * 侧栏高特异性规则、插件样式或伪元素冲突可能把圆点的 content/display/颜色抹掉（于是只剩加载圈）。
+ * 这里把选择器限域在侧栏会话行内，用高特异性 !important 显式恢复容器与圆点本体；颜色只取 PRTS 已有令牌，
+ * 深浅色自动跟随。:not([style*="display: none"]) 尊重会话管理插件手动未读时对原生点的内联隐藏。
+ * 不触碰 data-state="ongoing" 的运行圈、不改任何尺寸/布局，也不新增令牌。 */
+html body [data-slot="sidebar"] [role="treeitem"] span[class$="_dot"][data-state]:not([style*="display: none"]),
+html body [data-slot="sidebar"] [role="treeitem"] span[class*="_dot "][data-state]:not([style*="display: none"]) {
+  display: inline-block !important;
+  position: relative !important;
+  flex: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+html body [data-slot="sidebar"] [role="treeitem"] span[class$="_dot"][data-state="done"],
+html body [data-slot="sidebar"] [role="treeitem"] span[class*="_dot "][data-state="done"] {
+  color: var(--dsh-prts-success) !important;
+}
+html body [data-slot="sidebar"] [role="treeitem"] span[class$="_dot"][data-state="warning"],
+html body [data-slot="sidebar"] [role="treeitem"] span[class*="_dot "][data-state="warning"] {
+  color: var(--dsh-prts-warning) !important;
+}
+html body [data-slot="sidebar"] [role="treeitem"] span[class$="_dot"][data-state="error"],
+html body [data-slot="sidebar"] [role="treeitem"] span[class*="_dot "][data-state="error"] {
+  color: var(--dsh-prts-danger) !important;
+}
+html body [data-slot="sidebar"] [role="treeitem"] span[class$="_dot"][data-state="idle"],
+html body [data-slot="sidebar"] [role="treeitem"] span[class*="_dot "][data-state="idle"] {
+  color: var(--dsh-prts-fg-off) !important;
+}
+html body [data-slot="sidebar"] [role="treeitem"] span[class$="_dot"][data-state]::after,
+html body [data-slot="sidebar"] [role="treeitem"] span[class*="_dot "][data-state]::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 20% !important;
+  border-radius: 50% !important;
+  background-color: currentColor !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+/* dsh-sessions-manager 的蓝色手动未读点：显式保证可见并跟随 PRTS accent（深浅 #0098dc / #18d1ff）。 */
+html body [data-slot="sidebar"] [role="treeitem"] [data-dsm-dot] {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background-color: var(--dsh-prts-accent) !important;
+  border-radius: 50% !important;
 }

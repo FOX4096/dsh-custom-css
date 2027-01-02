@@ -2,6 +2,12 @@
 
 本文件记录 `dsh-custom-css` 的用户可见变更。版本号跟随 `package.json`。
 
+## 未发布
+
+### 🎨 主题与样式修复
+
+- **PRTS 终端主题：恢复会话列表左侧状态点**：DSH 原生实心状态点（完成未读绿 / 等待琥珀 / 出错红 / 空闲灰）由 `span[class$="_dot"][data-state]` 的 `::after` 画 6px 圆点，运行中转圈则是独立的边框环；侧栏高特异性规则、插件样式或伪元素冲突可能把实心点抹掉而只剩加载圈。PRTS 新增 §16（生成器同步再生）：在侧栏会话行作用域内以高特异性 `!important` 恢复容器的 display / position / visibility / opacity 与 `::after` 的圆形、位置和 `currentColor`，done / warning / error / idle 使用 PRTS 已有 success / warning / danger / fg-off（深色 `#4fd18f` / `#ffb340` / `#ff5c5c` / `#4a4b4c`，浅色 `#1f8f5f` / `#b86f00` / `#c8102e` / `#b1b1b1`）；同时保护 `dsh-sessions-manager` 的蓝色手动未读点（accent，深色 `#18d1ff` / 浅色 `#0098dc`）。不触碰 ongoing 转圈、不改尺寸 / 布局、不新增令牌，并尊重插件手动未读时对原生点的内联 `display:none`。dev 3081 按真实 StateDot DOM 结构在深 / 浅色实测，并做「冲突样式 → 去掉 §16 反向失败 → 恢复 §16 再通过」验证；13 项 audit / smoke / sync 全过，docs 42 个 markdown 通过；`npm pack --dry-run` 仍为 0.14.2 / 69 文件。
+
 ## 0.14.2 — 界面工作台 · 反馈入口 · 命令式 AI 技能
 
 从「自定义 CSS 编辑器」走到「界面工作台」：门面与真实截图补齐，反馈入口铺好，AI 可以直接一句话或一条命令按网页、组件库、截图来换肤。
