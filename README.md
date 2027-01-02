@@ -1,10 +1,5 @@
 # dsh-custom-css
 
-> **状态**：活跃 · 量产期 · v0.14.0（PRTS 终端示例皮肤 + DSH 0.4.0-rc.1 兼容与真机验证，待发）
-> **最后可见更新**：2027-01-01
-> **一句话**：DSH Web GUI 的自定义 CSS 编辑器 + 不用写 CSS 的壁纸面板，样式表是宿主磁盘上的 `.css` 文件，写完即生效。
-> **下次先动**：0.14.0 待发版（`git tag v0.14.0` → Publish 走 OIDC 发 npm）；预览块待拍板项仍见 [docs/preview-v4.md](./docs/preview-v4.md) §15。
-> **入口**：`node tests/loader-smoke.cjs`（离线冒烟）· `node dev/instance.mjs up --port 3081`（开发实例）· `node tests/visual-probe.mjs --open-settings --shot`（无头 Edge 量测）
 
 <!-- Hero：徽章与色彩取自图标渐变的四个停靠点（绿 #257b56 / 青 #257083 / 蓝 #3156af / 紫 #6048bb）。
      图标走 jsDelivr 镜像而不是仓库内相对路径 —— 本机网络把 raw.githubusercontent.com
