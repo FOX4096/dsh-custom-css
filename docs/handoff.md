@@ -2,7 +2,7 @@
 
 给接手的人（或下一个会话的自己）：**现状、怎么验、哪些地方别再翻烧饼、还剩什么**。
 
-> 写这份文档时的状态：`package.json` = **0.14.3**（0.14.3 新增 PRTS §16 全应用实心状态点保护、AI CSS 完整工作流与双模式提示词入口/MCP `verify_css`，**待发版**（tag `v0.14.3` 发布后更新）；0.14.2 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.2`，publish workflow `53259779145` success；0.14.1 已于 2027-01-02 发布，tag `v0.14.1`，publish workflow `53247809859` success；0.14.0 已发布，tag `v0.14.0`），`loader-smoke` 全绿、
+> 写这份文档时的状态：`package.json` = **0.14.3**（0.14.3 新增 PRTS §16 全应用实心状态点保护、AI CSS 完整工作流与双模式提示词入口/MCP `verify_css`，**已发布**（2027-01-02，tag `v0.14.3`，publish workflow `53283695614` success；发布提交 `fb6f27a8ed3a0e303c38e81a0ccff2362f9ddacd`）；0.14.2 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.2`，publish workflow `53259779145` success；0.14.1 已于 2027-01-02 发布，tag `v0.14.1`，publish workflow `53247809859` success；0.14.0 已发布，tag `v0.14.0`），`loader-smoke` 全绿、
 > 八个审计逐个通过。host 半改过（`lib/index.js` / `lib/client.js` / `lib/mcp-server.js`），验收前先重启 dsh。
 > 后面几节的提交号是历史锚点，不再随发版更新。
 >
