@@ -81,7 +81,7 @@ After installing, run these in a DSH session (requires the DSH `skills` service;
 - `/dsh-css-from-image` — paste a screenshot or reference image;
 - `/dsh-css-theme make the UI a warm, easy-on-the-eyes theme` — write or adjust from a description.
 
-The skill tells the AI to use its own web/vision tools for the real reference and write original CSS with DSH `--dsw-*` tokens: through the `custom-css` MCP tools (as a new `ai-*.css` sheet) when available, or as paste-ready CSS otherwise. The plugin itself never fetches a page. See [Skills](./docs/skills.md) (Chinese).
+The skill tells the AI to use its own web/vision tools for the real reference and write original CSS with DSH `--dsw-*` tokens, following the shared [complete AI CSS workflow](./skills/_shared/workflow.md) (start-mode table, 0→8 gates, verification matrix, L0–L3 evidence levels). The plugin AI card also offers Create theme / Verify CSS modes. The plugin itself never fetches a page. See [Skills](./docs/skills.md) (Chinese).
 
 ## Documentation
 
@@ -91,7 +91,7 @@ The full documentation is currently written in Chinese — start with [`docs/ind
 - [Editor](./docs/editor.md) · [Element picker](./docs/picker.md) · [Rule panel](./docs/rule-panel.md)
 - [Wallpaper](./docs/wallpaper.md) · [Authoring API](./docs/authoring-api.md) · [i18n](./docs/i18n.md)
 - [Compatibility](./docs/compat.md) · [Host API](./docs/api-host.md) · [Development](./docs/development.md)
-- [AI CSS prompt for MCP](./docs/ai-css-prompt.md) — ready-to-paste prompt, MCP workflow and DSH pitfalls (Chinese & English)
+- [Complete AI CSS workflow](./skills/_shared/workflow.md) · [AI CSS prompt for MCP](./docs/ai-css-prompt.md) — write + read-only verify prompts, verification matrix, evidence levels and DSH pitfalls
 
 ## Feedback
 

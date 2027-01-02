@@ -318,6 +318,22 @@ assert.ok(aiPrompt.payload.prompt.includes('{{TASK}}'), 'the template keeps the 
 assert.ok(aiPrompt.payload.prompt.includes('--dsw-*'), 'and carries the DSH pitfalls');
 assert.ok(!aiPrompt.payload.prompt.includes('## English prompt'), 'only the first (Chinese) template block is served');
 assert.ok(!aiPrompt.payload.prompt.includes('~~~~'), 'the fences are stripped from the response');
+const aiVerify = await call('GET', '/dsh-custom-css/ai-prompt?mode=verify');
+assert.strictEqual(aiVerify.status, 200, 'mode=verify serves the read-only verification template');
+assert.strictEqual(typeof aiVerify.payload.prompt, 'string');
+assert.ok(aiVerify.payload.prompt.includes('{{TASK}}'), 'the verify template keeps the TASK placeholder');
+for (const needle of ['验证工程师', '只读', '证据等级', '验证矩阵', '通过/失败/未验证']) {
+  assert.ok(aiVerify.payload.prompt.includes(needle), 'the verify template carries: ' + needle);
+}
+assert.ok(!aiVerify.payload.prompt.includes('~~~~'), 'verify fences are stripped');
+assert.ok(!aiVerify.payload.prompt.includes('## English prompt'), 'verify response only serves the Chinese block');
+assert.notStrictEqual(aiVerify.payload.prompt, aiPrompt.payload.prompt, 'verify and operate serve different blocks');
+const aiOperate = await call('GET', '/dsh-custom-css/ai-prompt?mode=operate');
+assert.strictEqual(aiOperate.status, 200, 'explicit mode=operate stays compatible');
+assert.strictEqual(aiOperate.payload.prompt, aiPrompt.payload.prompt, 'default and mode=operate return the same write template');
+const aiBadMode = await call('GET', '/dsh-custom-css/ai-prompt?mode=bogus');
+assert.strictEqual(aiBadMode.status, 400, 'unknown prompt mode is rejected');
+assert.strictEqual(aiBadMode.payload.error, 'bad-prompt-mode', 'unknown prompt mode names the error');
 
 // --- the fence is load-bearing ---------------------------------------------
 fenceVerdict = 401;

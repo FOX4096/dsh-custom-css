@@ -7,7 +7,7 @@ description: 按组件库网页或任意网页的视觉风格，为 DSH 生成�
 
 > 命令：`/dsh-css-from-web`。
 
-先读 `../_shared/reference.md`（相对本技能的资源目录）；里面的 DSH 坑、外部令牌映射、写入与版权规则全部适用。
+先读 `../_shared/reference.md`（相对本技能的资源目录）与 `../_shared/workflow.md`（**唯一权威完整工作流**：起手式对照、0→8 阶段门禁、验证矩阵、L0–L3 证据分级与交付模板）；reference 里的 DSH 坑、外部令牌映射、写入与版权规则全部适用，流程以 workflow 为准。
 
 ## 输入
 
@@ -17,11 +17,13 @@ description: 按组件库网页或任意网页的视觉风格，为 DSH 生成�
 
 ## 工作流
 
+> 按 `../_shared/workflow.md` 的 0→8 阶段执行（本技能固定起手式 A/B，参考来源为网页/组件库）。
+
 1. **读取真实参考**：用当前会话可用的 `web_fetch` / 浏览器 / 截图工具打开页面，查看它的主题令牌文档、CSS 变量或实际界面，记录来源 URL 与日期。被登录/付费墙/反爬挡住就停下来说明并请用户提供截图或 CSS，不要猜。
 2. **提取设计令牌**：按 reference §2 列出背景/表面、文本、边框、主色、圆角、阴影、字体气质、间距与状态；深浅主题分别记录；颜色取近似十六进制并说明是估算还是页面原值。
 3. **映射到 DSH**：按 reference §3 的映射表核对实际 `--dsw-*` 令牌（不要编造）；在 `body` / `html body` 上定义，深色写在 `body[data-ds-dark-theme]`；需要组件级微调时再用稳定钩子（`role`、`aria-*`、`data-slot`、`data-tone`、`type`、`[class*="_后缀"]`）。遵守 reference §4 的 10 条坑。
 4. **写文件**：有 `custom-css` MCP 工具时先 `list_sheets`，默认新建 `ai-<库名或页面名>.css` 并 `write_sheet` 写完整 CSS；只有用户要求改已有表时才改，并带上 `read_sheet` 返回的 `expectedRev`，遇 `rev-conflict` 重新读取再合并。没有 MCP 工具时在回复里给完整 CSS + 保存步骤（见 reference §5）。
-5. **检查与回报**：按 reference §7 检查对比度、深浅主题、官方组件（Input/Tag/Tooltip/滚动条等）并如实说明验证范围；列出参考来源、关键令牌、表名/字节/rev/是否激活（或未写盘说明）、回滚方法。
+5. **检查与回报**：按 `../_shared/workflow.md` 的验证矩阵检查对比度、深浅主题、1440/826 窄屏、官方组件（Input/Tag/Tooltip/滚动条/状态点等）与交互，逐项标 L0–L3 证据等级；按交付模板列出参考来源、关键令牌、表名/字节/rev/是否激活（或未写盘说明）、验证证据、未验证项与回滚方法；最多两轮修复。
 
 ## 边界
 

@@ -8,6 +8,11 @@
 
 - **PRTS 终端主题：全应用恢复并保护实心状态点**：DSH 原生实心状态点（完成未读绿 / 等待琥珀 / 出错红 / 空闲灰）由 `span[class$="_dot"][data-state][aria-hidden="true"]` 的 `::after` 画 6px 圆点，运行中转圈是独立边框环，`appearance="step"` 用 `_step` 真实边框/勾；侧栏高特异性规则、组件样式或伪元素冲突可能只抹掉实心点而留下加载圈。PRTS §16（生成器同步再生）最初保护侧栏会话列表，随后按用户确认扩大到**全应用所有实心 StateDot**：用高特异性 `!important` 恢复容器可见性与 `::after` 的圆形、位置和 `currentColor`，done / warning / error / idle 映射到 PRTS 已有 success / warning / danger / fg-off（深色 `#4fd18f` / `#ffb340` / `#ff5c5c` / `#4a4b4c`，浅色 `#1f8f5f` / `#b86f00` / `#c8102e` / `#b1b1b1`），覆盖会话列表、会话悬停卡片（portal）、聊天错误 / 警告、终端结果、插件管理、审批 / 待办、恢复卡片等；同时保护侧栏 `dsh-sessions-manager` 的蓝色手动未读点（accent，深色 `#18d1ff` / 浅色 `#0098dc`）。不触碰 ongoing 转圈与 `_step` 步骤圈、不覆盖组件定位布局（保留 TerminalBlock `.runState` 的绝对定位，已由 dev 实测 `position:absolute`）、不新增令牌，并尊重内联 `display:none`。dev 3081 深浅色逐场景实测均 0 失败：正常与冲突样式下全应用恢复，临时移除 §16 后侧栏 / 悬停卡片 / 外部 / 终端 / 蓝色手动未读全部隐藏（反向失败），恢复 §16 后再通过；`_step` 与 14px 转圈全程不受影响。13 项 audit / smoke / sync 全过，docs 42 个 markdown 通过；`npm pack --dry-run` 仍为 0.14.2 / 69 文件。
 
+### 🤖 AI 体验
+
+- **AI CSS 完整工作流（表格对照版）**：新增 `skills/_shared/workflow.md` 作为唯一权威流程，内容覆盖三种起手式（从零新建／修改现有／只读验证）、0→8 阶段门禁、令牌提取与 DSH 映射、高频坑「症状→正确→错误」、验证矩阵（静态规则、令牌真实性、深浅色/对比度、1440+826 窄屏、官方组件、交互可访问性、量测/反向验证）、L0–L3 证据分级、有/无 MCP 对照、失败回退与两轮修复上限、交付报告模板。三个命令式技能与 `skills/_shared/reference.md` 全部改为先读该工作流；`docs/ai-css-prompt.md` 中英文模板同步重写为「写/改主题 `operate_css` + 只读验证 `verify_css`」双模板，并保留 MCP 与 DSH 原版坑。
+- **插件 AI 卡片双模式 + MCP `verify_css`**：设置 →「让 AI 帮你调」新增 `ui.segments` 两段——「从零写主题」（默认，保留 5 个风格示例与空任务禁用）与「验证现有 CSS」（只读说明、全面体检／深色与对比度／窄屏与官方组件 3 个审计示例、空任务可一键复制默认体检任务、请求 `/ai-prompt?mode=verify`）；Host `/ai-prompt` 支持 `?mode=verify`（默认与 `?mode=operate` 保持旧模板，未知 mode 返回 400 `bad-prompt-mode`）；MCP `prompts/list` 新增 `verify_css`（`task` 可选，缺省全面体检），`operate_css` 保持原行为。中英文文案全走 `t()`；loader/host-api/mcp smoke 扩写并做反向验证。
+
 ## 0.14.2 — 界面工作台 · 反馈入口 · 命令式 AI 技能
 
 从「自定义 CSS 编辑器」走到「界面工作台」：门面与真实截图补齐，反馈入口铺好，AI 可以直接一句话或一条命令按网页、组件库、截图来换肤。

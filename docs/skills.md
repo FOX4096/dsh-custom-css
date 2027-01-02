@@ -17,10 +17,19 @@
 ## 它是怎么工作的
 
 1. 插件的 host 半在 DSH 提供 `skills` 服务时，用 `ctx.skills.register(...)` 自动注册上面 3 个技能（`source: runtime`，用户与模型都可调用）。旧版宿主没有 `skills` 服务时自动跳过，不影响插件其它功能。
-2. 每个技能的正文在包内 `skills/<name>/SKILL.md`；共享知识在 `skills/_shared/reference.md`：参考读取流程、外部组件库令牌到 DSH `--dsw-*` 的映射表、DSH 原版关键坑、写入/回滚、版权与可访问性规则。
+2. 每个技能的正文在包内 `skills/<name>/SKILL.md`；共享知识在 `skills/_shared/reference.md`（参考读取、外部令牌到 DSH `--dsw-*` 映射、DSH 原版坑、写入/回滚、版权与可访问性）与 `skills/_shared/workflow.md`（**唯一权威完整工作流**：三种起手式对照、0→8 阶段门禁、验证矩阵、L0–L3 证据分级、有/无 MCP 对照、修复上限与交付模板，全部为对照表）。每个技能开头都要求先读完这两份文件。
 3. **插件自己不联网、不抓网页、不看图**：AI 用它自己已有的网页读取 / 浏览器 / 视觉能力分析参考。读不到（登录、付费墙、动态渲染等）时 AI 应如实说明并请你提供截图或 CSS，不绕过限制。
-4. AI 按 DSH 令牌写**原创 CSS**：有 `custom-css` MCP 工具时先 `list_sheets`，默认新建 `ai-<名字>.css` 并用 `write_sheet` 写完整 CSS；改已有表必须 `read_sheet` 后带 `expectedRev`，遇到 `rev-conflict` 重新读取合并。没有 MCP 工具时，AI 在回复里给出完整 CSS 与保存步骤，并说明没有直接写盘。
-5. 完成后 AI 应回报：参考来源、关键设计令牌、表名/字节/rev/是否激活（或未写盘）、回滚方式与未验证项。
+4. AI 按 DSH 令牌写**原创 CSS**：先选「从零新建 / 修改现有 / 只读验证」起手式，再按 `workflow.md` 的 0→8 阶段执行。有 `custom-css` MCP 工具时先 `list_sheets`，默认新建 `ai-<名字>.css` 并用 `write_sheet` 写完整 CSS；改已有表必须 `read_sheet` 后带 `expectedRev`，遇到 `rev-conflict` 重新读取合并。没有 MCP 工具时，AI 在回复里给出完整 CSS 与保存步骤，并说明没有直接写盘。验证按矩阵做能做的（深浅色、1440/826、官方组件、可访问性/反向验证），不能实测就按 L0–L3 如实标注；最多两轮修复，仍失败就报阻塞。
+5. 完成后 AI 按 `workflow.md` §7 模板回报：表名/字节/rev/是否激活（或未写盘）、参考来源与 3~6 条设计决策、逐项验证表（通过/失败/未验证 + L0–L3 证据等级 + 证据）、未验证项与回滚方式。
+
+## 两种使用入口
+
+| 入口 | 怎么用 | 默认行为 |
+| --- | --- | --- |
+| 插件详情 →「让 AI 帮你调」双模式 | 选「从零写主题」或「验证现有 CSS」，写想法/点示例后复制提示词 | 写主题调用 `/ai-prompt`（`operate_css`）；验证调用 `/ai-prompt?mode=verify`（`verify_css`），空任务也能一键复制默认全面体检任务；默认只读不改文件 |
+| MCP prompts | 客户端列出 `operate_css`（`task` 必填）与 `verify_css`（`task` 可选，缺省为全面体检） | 两段都来自 `docs/ai-css-prompt.md` 中文模板；验证报告逐项标通过/失败/未验证和 L0–L3 证据等级 |
+| 命令式技能 | `/dsh-css-theme`、`/dsh-css-from-web`、`/dsh-css-from-image` | 先读 `reference.md` 与 `workflow.md`，按起手式与阶段门禁执行 |
+
 
 ## 装 / 手动安装
 

@@ -69,19 +69,39 @@ try {
     'set_sheet_enabled', 'update_settings', 'update_wallpaper', 'write_sheet',
   ]);
   const prompts = await request('prompts/list');
-  assert.deepStrictEqual(prompts.result.prompts.map(prompt => prompt.name), ['operate_css']);
+  assert.deepStrictEqual(prompts.result.prompts.map(prompt => prompt.name), ['operate_css', 'verify_css']);
   assert.deepStrictEqual(prompts.result.prompts[0].arguments, [{
     name: 'task', description: 'What the user wants changed, in their own words.', required: true,
+  }]);
+  assert.deepStrictEqual(prompts.result.prompts[1].arguments, [{
+    name: 'task', description: 'Optional scope to focus on; defaults to a full verification of the active stylesheet.', required: false,
   }]);
   const prompt = await request('prompts/get', { name: 'operate_css', arguments: { task: '把按钮改圆角' } });
   assert.strictEqual(prompt.result.messages[0].role, 'user');
   const promptText = prompt.result.messages[0].content.text;
   assert.ok(promptText.includes('把按钮改圆角'), 'the task is substituted into the prompt');
   assert.ok(!promptText.includes('{{TASK}}'), 'no placeholder is left behind');
-  for (const needle of ['--dsw-*', 'html body', 'scrollbar-color', 'Input', 'expectedRev', 'list_sheets']) {
+  for (const needle of ['--dsw-*', 'html body', 'scrollbar-color', 'Input', 'expectedRev', 'list_sheets', '起手式', '验证矩阵', '证据等级', 'L0']) {
     assert.ok(promptText.includes(needle), 'the prompt carries DSH guidance: ' + needle);
   }
   assert.ok(!promptText.includes('## 英文提示词'), 'only the Chinese template block is served');
+  assert.ok(!promptText.includes('你是 DSH Web GUI 的 CSS 验证工程师'), 'operate_css does not serve the verify block');
+  const verifyDefault = await request('prompts/get', { name: 'verify_css' });
+  assert.strictEqual(verifyDefault.result.messages[0].role, 'user');
+  const verifyDefaultText = verifyDefault.result.messages[0].content.text;
+  assert.ok(verifyDefaultText.includes('全面验证当前激活的样式表并按工作流回报'), 'verify_css defaults to a full audit task');
+  assert.ok(!verifyDefaultText.includes('{{TASK}}'), 'no placeholder is left behind in verify_css');
+  for (const needle of ['验证工程师', '只读', '证据等级', '验证矩阵', '通过/失败/未验证', 'L0']) {
+    assert.ok(verifyDefaultText.includes(needle), 'the verify prompt carries: ' + needle);
+  }
+  assert.ok(!verifyDefaultText.includes('~~~~'), 'the verify fence is stripped');
+  const verifyTask = await request('prompts/get', { name: 'verify_css', arguments: { task: '只检查深色对比度' } });
+  const verifyTaskText = verifyTask.result.messages[0].content.text;
+  assert.ok(verifyTaskText.includes('只检查深色对比度'), 'verify_css substitutes the supplied scope');
+  assert.ok(!verifyTaskText.includes('{{TASK}}'), 'no placeholder is left behind with a custom verify task');
+  assert.ok(!verifyTaskText.includes('全面验证当前激活的样式表并按工作流回报'), 'a custom task replaces the default');
+  const verifyBlank = await request('prompts/get', { name: 'verify_css', arguments: { task: '   ' } });
+  assert.ok(verifyBlank.result.messages[0].content.text.includes('全面验证当前激活的样式表并按工作流回报'), 'blank verify task falls back to the default');
   const noTask = await request('prompts/get', { name: 'operate_css', arguments: { task: '   ' } });
   assert.strictEqual(noTask.result, undefined);
   assert.ok(noTask.error.message.includes('task-required'));
@@ -144,7 +164,7 @@ try {
   const badPatch = await call('update_settings', { patch: [] });
   assert.strictEqual(badPatch.error, 'bad-patch');
   assert.strictEqual(stderr, '', 'server writes no stray stderr: ' + stderr);
-  console.log('mcp-smoke: OK — initialize/ping/tools/list (9 tools)/prompts/list (operate_css)/prompts/get (task substituted, DSH pitfalls), write/read/list/activate/toggle, expectedRev match/conflict, snapshot, records, bad-name/too-large/not-found/bad-patch rejected');
+  console.log('mcp-smoke: OK — initialize/ping/tools/list (9 tools)/prompts/list (operate_css, verify_css)/prompts/get (operate task substituted + verify default/custom task, DSH pitfalls), write/read/list/activate/toggle, expectedRev match/conflict, snapshot, records, bad-name/too-large/not-found/bad-patch rejected');
 } finally {
   child.stdin.end();
   child.kill();

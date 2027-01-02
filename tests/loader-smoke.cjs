@@ -9257,6 +9257,7 @@ const injected = { textContent: ownSheet };
     // writes it to the clipboard with {{TASK}} substituted.
     const copiedPrompts = [];
     let aiPromptCalls = 0;
+    let aiVerifyCalls = 0;
     const aiBoot = await boot({
       stored: new Map([['dsh-custom-css:plugin-tab', 'settings']]),
       dom: { navigator: { clipboard: { writeText: async (text) => { copiedPrompts.push(text); } } } },
@@ -9264,6 +9265,7 @@ const injected = { textContent: ownSheet };
         if (url.endsWith('/list')) return jsonResponse({ ok: true, dir: 'C:/css', files: [{ name: 'custom.css', bytes: 20, mtime: 1 }], active: 'custom.css' });
         if (url.includes('/read')) return jsonResponse({ ok: true, name: 'custom.css', css: '.a{color:red}', rev: 1 });
         if (url.endsWith('/about')) return jsonResponse({ ok: true, version: '9.9.9', dsh: null, dshCommit: null, mcp: true });
+        if (url.includes('/ai-prompt?mode=verify')) { aiVerifyCalls += 1; return jsonResponse({ ok: true, prompt: '你是 CSS 验证工程师。只读验证。任务：{{TASK}}。证据等级 L0–L3。' }); }
         if (url.endsWith('/ai-prompt')) { aiPromptCalls += 1; return jsonResponse({ ok: true, prompt: '你是 CSS 工程师。任务：{{TASK}}。注意 --dsw-* 令牌。' }); }
         throw new Error('unexpected request: ' + url);
       },
@@ -9302,6 +9304,67 @@ const injected = { textContent: ownSheet };
     aiPanelTree = aiPanelEl.type(aiPanelEl.props ?? {});
     const aiStatus = rawFind(aiPanelTree, node => node.props?.role === 'status' && String(node.children ?? []).includes('已复制提示词'));
     assert.ok(aiStatus !== null, 'the card reports the successful copy');
+    // Dual-mode AI card: default is create; verify is read-only and allows an empty task to copy the default audit task.
+    const createMode0 = rawButton(aiPanelTree, '从零写主题');
+    const verifyMode0 = rawButton(aiPanelTree, '验证现有 CSS');
+    assert.ok(createMode0 !== undefined && verifyMode0 !== undefined, 'the AI card offers create and verify mode segments');
+    assert.strictEqual(createMode0.props['aria-pressed'], true, 'create mode is selected by default');
+    assert.strictEqual(verifyMode0.props['aria-pressed'], false, 'verify mode is not selected by default');
+    assert.ok(rawButton(aiPanelTree, '复制验证提示词') === null, 'verify copy label is hidden in create mode');
+    hookIndex = 0;
+    verifyMode0.props.onClick();
+    hookIndex = 0;
+    aiPanelTree = aiPanelEl.type(aiPanelEl.props ?? {});
+    assert.strictEqual(rawButton(aiPanelTree, '验证现有 CSS').props['aria-pressed'], true, 'clicking verify selects it');
+    assert.strictEqual(rawButton(aiPanelTree, '从零写主题').props['aria-pressed'], false, 'create is no longer pressed');
+    const verifyCopy0 = rawButton(aiPanelTree, '复制验证提示词');
+    assert.ok(verifyCopy0 !== undefined && verifyCopy0 !== null, 'verify mode offers its own copy button');
+    assert.ok(rawButton(aiPanelTree, '全面体检') !== undefined, 'verify mode offers audit presets');
+    assert.ok(rawButton(aiPanelTree, '深色与对比度') !== undefined, 'verify mode offers a contrast preset');
+    assert.ok(rawButton(aiPanelTree, '窄屏与官方组件') !== undefined, 'verify mode offers a narrow/component preset');
+    assert.ok(rawButton(aiPanelTree, '终端绿') === null, 'style presets are hidden in verify mode');
+    const verifyInput0 = rawFind(aiPanelTree, node => node.type === 'input' && node.props?.['aria-label'] === '说明想重点验证的范围（可选）');
+    assert.ok(verifyInput0 !== null, 'verify mode exposes a scope field with an optional accessible name');
+    hookIndex = 0;
+    verifyInput0.props.onChange({ target: { value: '' } });
+    hookIndex = 0;
+    aiPanelTree = aiPanelEl.type(aiPanelEl.props ?? {});
+    const verifyCopyEmpty = rawButton(aiPanelTree, '复制验证提示词');
+    assert.strictEqual(verifyCopyEmpty.props.disabled, false, 'verify copy is enabled with an empty task');
+    hookIndex = 0;
+    verifyCopyEmpty.props.onClick();
+    await settle();
+    await settle();
+    assert.strictEqual(aiVerifyCalls, 1, 'verify copy requests the host verify template via ?mode=verify');
+    assert.strictEqual(aiPromptCalls, 1, 'verify copy does not request the create prompt');
+    assert.strictEqual(copiedPrompts.at(-1), '你是 CSS 验证工程师。只读验证。任务：全面验证当前激活的样式表并按工作流回报。证据等级 L0–L3。', 'empty verify task falls back to the default audit task');
+    hookIndex = 0;
+    aiPanelTree = aiPanelEl.type(aiPanelEl.props ?? {});
+    rawButton(aiPanelTree, '深色与对比度').props.onClick();
+    hookIndex = 0;
+    aiPanelTree = aiPanelEl.type(aiPanelEl.props ?? {});
+    const verifyInput1 = rawFind(aiPanelTree, node => node.type === 'input' && node.props?.['aria-label'] === '说明想重点验证的范围（可选）');
+    assert.ok(String(verifyInput1.props.value).includes('深色主题的文字对比度'), 'verify preset fills the scope field');
+    hookIndex = 0;
+    rawButton(aiPanelTree, '复制验证提示词').props.onClick();
+    await settle();
+    await settle();
+    assert.strictEqual(aiVerifyCalls, 2, 'verify copy requests the verify template again');
+    assert.ok(copiedPrompts.at(-1).includes('任务：' + verifyInput1.props.value + '。'), 'verify copy substitutes the user scope');
+    assert.ok(copiedPrompts.at(-1).includes('证据等级 L0–L3'), 'verify clipboard text carries the verification guidance');
+    hookIndex = 0;
+    rawButton(aiPanelTree, '从零写主题').props.onClick();
+    hookIndex = 0;
+    aiPanelTree = aiPanelEl.type(aiPanelEl.props ?? {});
+    assert.ok(rawButton(aiPanelTree, '终端绿') !== undefined, 'switching back restores style presets');
+    assert.ok(rawButton(aiPanelTree, '全面体检') === null, 'audit presets are hidden in create mode');
+    const createInputBack = rawFind(aiPanelTree, node => node.type === 'input' && node.props?.['aria-label'] === '用一句话描述你想要的界面');
+    assert.ok(String(createInputBack.props.value).includes('深色主题的文字对比度'), 'switching mode keeps the task text');
+    hookIndex = 0;
+    createInputBack.props.onChange({ target: { value: '' } });
+    hookIndex = 0;
+    aiPanelTree = aiPanelEl.type(aiPanelEl.props ?? {});
+    assert.strictEqual(rawButton(aiPanelTree, '复制提示词').props.disabled, true, 'create copy is disabled again when task is empty');
     const galleryEl = rawFind(detailTree, node => typeof node.type === 'function' && node.type.name === 'OfficialPreviewGallery');
     assert.ok(galleryEl !== null, 'the preview pane wraps OfficialPreviewGallery');
     hookIndex = 0;
