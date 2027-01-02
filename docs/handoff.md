@@ -2,7 +2,7 @@
 
 给接手的人（或下一个会话的自己）：**现状、怎么验、哪些地方别再翻烧饼、还剩什么**。
 
-> 写这份文档时的状态：`package.json` = **0.14.1**（0.14.1 新增详情分页记忆、重置回 PRTS 默认主题、MCP prompts `operate_css` 与 `write_sheet.expectedRev`，**待发版**；0.14.0 已发布于 npm 与 GitHub Release，tag `v0.14.0`），`loader-smoke` 全绿、
+> 写这份文档时的状态：`package.json` = **0.14.1**（0.14.1 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.1`，publish workflow `53247809859` success；新增详情分页记忆、重置回 PRTS 默认主题、MCP prompts `operate_css` 与 `write_sheet.expectedRev`；0.14.0 已于此前发布，tag `v0.14.0`），`loader-smoke` 全绿、
 > 八个审计逐个通过。host 半改过，验收前先重启 dsh。
 > 后面几节的提交号是历史锚点，不再随发版更新。
 
