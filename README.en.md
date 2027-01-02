@@ -30,6 +30,10 @@
 | --- | --- |
 | ![Wallpaper settings](./media/screenshots/wallpaper-settings.png) | ![Official component gallery](./media/screenshots/component-gallery.png) |
 
+| Let AI restyle it: describe the look or pick an example, copy the prompt to your AI (terminal green / warm and easy / frosted sidebar / round buttons / bigger text) |
+| --- |
+| ![Let AI restyle it](./media/screenshots/ai-prompt.png) |
+
 > Screenshots and the demo come from this repository’s dev instance (isolated `DSH_HOME`, DSH 0.4.0-rc.1 + plugin 0.14.1) — real UI, no compositing.
 
 Tried it? [Tell me how it went](https://github.com/FOX4096/dsh-custom-css/issues/new/choose) — bugs, ideas, or just a sentence about what worked and what didn't.

@@ -716,6 +716,7 @@ async function boot({ fetchImpl, stored = new Map(), supports, dom = {}, service
   const sandbox = {
     window: {
       __ModuleLoader__: { load(module) { loaded = module; } },
+      ...(dom.navigator === undefined ? {} : { navigator: dom.navigator }),
       innerWidth: dom.innerWidth ?? 1200,
       innerHeight: dom.innerHeight ?? 800,
       // Per-element when the case supplies a function (the var() check asks about specific
@@ -725,6 +726,7 @@ async function boot({ fetchImpl, stored = new Map(), supports, dom = {}, service
         : (dom.computed ?? { getPropertyValue: () => '' })),
     },
     document,
+    ...(dom.navigator === undefined ? {} : { navigator: dom.navigator }),
     localStorage: {
       getItem: key => (storage.has(key) ? storage.get(key) : null),
       setItem: (key, value) => { storage.set(key, String(value)); },
@@ -9250,6 +9252,53 @@ const injected = { textContent: ownSheet };
     await settle();
     assert.deepStrictEqual(fallbackOrder, ['default-theme', 'archive-and-reset'], 'reset still archives after a failed default-theme read');
     assert.deepStrictEqual(fallbackBody, { css: '' }, 'a failed default-theme read falls back to the empty-sheet reset');
+
+    // AI prompt card: examples fill the task, Copy asks the host for the shared template and
+    // writes it to the clipboard with {{TASK}} substituted.
+    const copiedPrompts = [];
+    let aiPromptCalls = 0;
+    const aiBoot = await boot({
+      stored: new Map([['dsh-custom-css:plugin-tab', 'settings']]),
+      dom: { navigator: { clipboard: { writeText: async (text) => { copiedPrompts.push(text); } } } },
+      fetchImpl: async (url) => {
+        if (url.endsWith('/list')) return jsonResponse({ ok: true, dir: 'C:/css', files: [{ name: 'custom.css', bytes: 20, mtime: 1 }], active: 'custom.css' });
+        if (url.includes('/read')) return jsonResponse({ ok: true, name: 'custom.css', css: '.a{color:red}', rev: 1 });
+        if (url.endsWith('/about')) return jsonResponse({ ok: true, version: '9.9.9', dsh: null, dshCommit: null, mcp: true });
+        if (url.endsWith('/ai-prompt')) { aiPromptCalls += 1; return jsonResponse({ ok: true, prompt: '你是 CSS 工程师。任务：{{TASK}}。注意 --dsw-* 令牌。' }); }
+        throw new Error('unexpected request: ' + url);
+      },
+    });
+    hookIndex = 0;
+    hookSlots.length = 0;
+    renderedText.length = 0;
+    const aiDetail = aiBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+    const aiPanelEl = rawFind(aiDetail, node => typeof node.type === 'function' && node.type.name === 'SettingsPanel');
+    assert.ok(aiPanelEl !== null, 'the remembered settings pane renders SettingsPanel for the AI card');
+    hookIndex = 0;
+    hookSlots.length = 0;
+    let aiPanelTree = aiPanelEl.type(aiPanelEl.props ?? {});
+    const copyBtn0 = rawButton(aiPanelTree, '复制提示词');
+    assert.ok(copyBtn0 !== undefined && copyBtn0 !== null, 'the AI card offers a copy button');
+    assert.strictEqual(copyBtn0.props.disabled, true, 'copy is disabled while the task is empty');
+    assert.ok(rawButton(aiPanelTree, '终端绿') !== undefined, 'the AI card offers example tasks');
+    const exampleBtn = rawButton(aiPanelTree, '终端绿');
+    hookIndex = 0;
+    exampleBtn.props.onClick();
+    hookIndex = 0;
+    aiPanelTree = aiPanelEl.type(aiPanelEl.props ?? {});
+    const aiInput = rawFind(aiPanelTree, node => node.type === 'input' && node.props?.['aria-label'] === '用一句话描述你想要的界面');
+    assert.ok(aiInput !== null, 'the AI card exposes the task field with an accessible name');
+    assert.ok(String(aiInput.props.value).includes('终端绿'), 'clicking an example fills the task: ' + aiInput.props.value);
+    hookIndex = 0;
+    rawButton(aiPanelTree, '复制提示词').props.onClick();
+    await settle();
+    await settle();
+    assert.strictEqual(aiPromptCalls, 1, 'copy asks the host for the shared prompt template');
+    assert.deepStrictEqual(copiedPrompts, ['你是 CSS 工程师。任务：' + aiInput.props.value + '。注意 --dsw-* 令牌。'], 'copy fills {{TASK}} and writes the prompt to the clipboard');
+    hookIndex = 0;
+    aiPanelTree = aiPanelEl.type(aiPanelEl.props ?? {});
+    const aiStatus = rawFind(aiPanelTree, node => node.props?.role === 'status' && String(node.children ?? []).includes('已复制提示词'));
+    assert.ok(aiStatus !== null, 'the card reports the successful copy');
     const galleryEl = rawFind(detailTree, node => typeof node.type === 'function' && node.type.name === 'OfficialPreviewGallery');
     assert.ok(galleryEl !== null, 'the preview pane wraps OfficialPreviewGallery');
     hookIndex = 0;

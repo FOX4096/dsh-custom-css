@@ -268,6 +268,17 @@ assert.strictEqual(
   'the response is byte-for-byte the example bundled in the package',
 );
 
+// --- the AI prompt shared with the MCP prompt --------------------------------
+// The browser card copies this template; the MCP server's operate_css prompt reads the same
+// first ~~~~text block of docs/ai-css-prompt.md, so the two entry points cannot drift apart.
+const aiPrompt = await call('GET', '/dsh-custom-css/ai-prompt');
+assert.strictEqual(aiPrompt.status, 200, 'the AI prompt route serves the shared template');
+assert.strictEqual(typeof aiPrompt.payload.prompt, 'string');
+assert.ok(aiPrompt.payload.prompt.includes('{{TASK}}'), 'the template keeps the TASK placeholder');
+assert.ok(aiPrompt.payload.prompt.includes('--dsw-*'), 'and carries the DSH pitfalls');
+assert.ok(!aiPrompt.payload.prompt.includes('## English prompt'), 'only the first (Chinese) template block is served');
+assert.ok(!aiPrompt.payload.prompt.includes('~~~~'), 'the fences are stripped from the response');
+
 // --- the fence is load-bearing ---------------------------------------------
 fenceVerdict = 401;
 const fenced = await call('GET', '/dsh-custom-css/list');
@@ -714,6 +725,7 @@ assert.strictEqual(typeof about.payload.platform, 'string', 'plus what the Host 
 // plugin asks for the RIGHT service by name, not just that a key exists.
 assert.strictEqual(about.payload.dsh, '0.2.1-rc.2', 'about names the DSH release it runs under');
 assert.strictEqual(about.payload.dshCommit, 'abc1234', 'and the commit that release was built from');
+assert.strictEqual(about.payload.mcp, true, 'about reports the optional MCP bridge registered in this composition');
 
 // --- rename / delete / open-dir ---------------------------------------------
 //

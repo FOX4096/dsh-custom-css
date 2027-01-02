@@ -55,6 +55,10 @@
 | --- | --- |
 | ![壁纸设置](./media/screenshots/wallpaper-settings.png) | ![官方组件预览](./media/screenshots/component-gallery.png) |
 
+| 让 AI 帮你调：写下想法或点示例，复制提示词给 AI（终端绿 / 护眼暖色 / 磨砂侧栏 / 圆角按钮 / 更大字号） |
+| --- |
+| ![让 AI 帮你调](./media/screenshots/ai-prompt.png) |
+
 > 截图与演示来自本仓库的开发实例（独立 `DSH_HOME`、DSH 0.4.0-rc.1 + 本插件 0.14.1），真实界面，未做合成。
 
 - npm：[`dsh-custom-css`](https://www.npmjs.com/package/dsh-custom-css)（2026-09-13 首发，当前版本见上方徽章）

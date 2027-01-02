@@ -5,6 +5,8 @@
 把下面的提示词连同你的需求一起交给能调用 `custom-css` MCP 工具的 AI 即可。AI 可以通过 `list_sheets` / `read_sheet` / `write_sheet` 等工具直接维护 `~/.dsh/custom-css/` 里的样式表，同时避开 DSH 原版和自定义 CSS 注入机制里最容易踩的坑。
 
 > 提示：MCP 只负责读写样式表与记录文件；它不会替你打开界面或验证视觉结果。提示词已要求 AI 如实说明验证范围。MCP 服务器还把下面第一段中文模板注册成了标准 MCP prompt `operate_css`（`prompts/list` / `prompts/get`，参数 `task`）：调用 `prompts/get` 时 `{{TASK}}` 会自动替换为你的任务。英文模板供手动复制，`prompts/get` 只返回中文模板块。
+>
+> 不想配置 MCP 客户端？在插件详情页 →「壁纸设置」→「让 AI 帮你调」里写下想法（或点示例），再点「复制提示词」，粘贴给任意 AI 即可；它接了 `custom-css` MCP 工具时还能直接读写样式表、壁纸与设置。
 
 ## 中文提示词（可直接复制）
 
