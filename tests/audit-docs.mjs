@@ -24,7 +24,7 @@ const ENFORCE = process.argv.includes('--enforce');
 /** 只查这些后缀的文档；其余文件（图片、json）不参与链接检查。 */
 const DOC_EXT = /\.md$/;
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'temp', 'dev']);
-const SKIP_FILES = new Set(['CHANGELOG.md']);
+const SKIP_FILES = new Set(['CHANGELOG.md', 'README.local.md']); // README.local.md: 本地版 README，被 .gitignore 忽略，不上传
 
 function walk(dir, out = []) {
 	for (const name of readdirSync(dir)) {
