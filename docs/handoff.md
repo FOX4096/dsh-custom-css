@@ -2,11 +2,11 @@
 
 给接手的人（或下一个会话的自己）：**现状、怎么验、哪些地方别再翻烧饼、还剩什么**。
 
-> 写这份文档时的状态：`package.json` = **0.14.2**（0.14.2 新增界面工作台门面与反馈入口、AI「让 AI 帮你调」设置卡片与 `/ai-prompt`、命令式 AI 技能 `dsh-css-from-web` / `dsh-css-from-image` / `dsh-css-theme`，**已发布**（2027-01-02，tag `v0.14.2`，publish workflow `53259779145` success；发布提交 `afbb193f77e937b76d9f5c9f32f8c2398d3978f5`，main 上同内容的 rebase 提交 `1f7f4299895b905ea28da7cbbcdad1ad906459bb` 含 compat 自动更新）；0.14.1 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.1`，publish workflow `53247809859` success；0.14.0 已发布，tag `v0.14.0`），`loader-smoke` 全绿、
-> 八个审计逐个通过。host 半改过，验收前先重启 dsh。
+> 写这份文档时的状态：`package.json` = **0.14.3**（0.14.3 新增 PRTS §16 全应用实心状态点保护、AI CSS 完整工作流与双模式提示词入口/MCP `verify_css`，**待发版**（tag `v0.14.3` 发布后更新）；0.14.2 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.2`，publish workflow `53259779145` success；0.14.1 已于 2027-01-02 发布，tag `v0.14.1`，publish workflow `53247809859` success；0.14.0 已发布，tag `v0.14.0`），`loader-smoke` 全绿、
+> 八个审计逐个通过。host 半改过（`lib/index.js` / `lib/client.js` / `lib/mcp-server.js`），验收前先重启 dsh。
 > 后面几节的提交号是历史锚点，不再随发版更新。
 >
-> **main 未发布改动（2027-01-02）**：`examples/prts-terminal.css` 新增 §16 并扩大到**全应用实心状态点**（原生 StateDot：`_dot[data-state][aria-hidden]` 的容器可见性与 `::after`，覆盖会话列表 / 悬停卡片 portal / 聊天错误警告 / 终端结果 / 插件管理 / 审批待办 / 恢复卡片等；另保护侧栏会话管理插件的蓝色手动未读点），并同步到生成器与本地主题稿；有意不覆盖 position/flex 以保留 TerminalBlock `.runState` 绝对定位，不触碰 ongoing spinner 与 `_step`。`package.json` 仍为 0.14.2，未发 npm / GitHub Release，`lib/` 与 host 未改。dev 3081 深浅色多场景实测与冲突 / 移除 / 恢复反向验证通过，13 项检查全绿。 另新增 `skills/_shared/workflow.md` 作为 AI 写 CSS + 验证的唯一权威完整工作流（起手式/阶段门禁/验证矩阵/L0–L3 证据分级等对照表），三个技能、`docs/ai-css-prompt.md` 双模板（`operate_css` 写主题 + `verify_css` 只读验证）、MCP 第二个 prompt 与插件 AI 卡片「从零写主题 / 验证现有 CSS」双模式均已接入；仍为 0.14.2 未发版。
+> **0.14.3 发布内容**：PRTS §16 保护全应用 DSH 原生实心状态点（`_dot[data-state][aria-hidden]`）与侧栏蓝色手动未读点，保留 TerminalBlock `.runState` 定位、`_step` 与 ongoing 转圈；AI 新增 `skills/_shared/workflow.md`、三个技能与 reference 接入、`docs/ai-css-prompt.md` 双模板（`operate_css` + `verify_css`）、Host `/ai-prompt?mode=verify`、MCP `verify_css` 与插件 AI 卡片双模式。详见 CHANGELOG。
 
 ---
 

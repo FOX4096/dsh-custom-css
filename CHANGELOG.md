@@ -2,16 +2,24 @@
 
 本文件记录 `dsh-custom-css` 的用户可见变更。版本号跟随 `package.json`。
 
-## 未发布
+## 0.14.3 — PRTS 全应用状态点 · AI CSS 完整工作流与双模式入口
+
+PRTS 终端主题把实心状态点保护扩大到全应用；AI 写/验 CSS 有了表格化完整工作流、只读验证 prompt 与插件双模式入口。
 
 ### 🎨 主题与样式修复
 
-- **PRTS 终端主题：全应用恢复并保护实心状态点**：DSH 原生实心状态点（完成未读绿 / 等待琥珀 / 出错红 / 空闲灰）由 `span[class$="_dot"][data-state][aria-hidden="true"]` 的 `::after` 画 6px 圆点，运行中转圈是独立边框环，`appearance="step"` 用 `_step` 真实边框/勾；侧栏高特异性规则、组件样式或伪元素冲突可能只抹掉实心点而留下加载圈。PRTS §16（生成器同步再生）最初保护侧栏会话列表，随后按用户确认扩大到**全应用所有实心 StateDot**：用高特异性 `!important` 恢复容器可见性与 `::after` 的圆形、位置和 `currentColor`，done / warning / error / idle 映射到 PRTS 已有 success / warning / danger / fg-off（深色 `#4fd18f` / `#ffb340` / `#ff5c5c` / `#4a4b4c`，浅色 `#1f8f5f` / `#b86f00` / `#c8102e` / `#b1b1b1`），覆盖会话列表、会话悬停卡片（portal）、聊天错误 / 警告、终端结果、插件管理、审批 / 待办、恢复卡片等；同时保护侧栏 `dsh-sessions-manager` 的蓝色手动未读点（accent，深色 `#18d1ff` / 浅色 `#0098dc`）。不触碰 ongoing 转圈与 `_step` 步骤圈、不覆盖组件定位布局（保留 TerminalBlock `.runState` 的绝对定位，已由 dev 实测 `position:absolute`）、不新增令牌，并尊重内联 `display:none`。dev 3081 深浅色逐场景实测均 0 失败：正常与冲突样式下全应用恢复，临时移除 §16 后侧栏 / 悬停卡片 / 外部 / 终端 / 蓝色手动未读全部隐藏（反向失败），恢复 §16 后再通过；`_step` 与 14px 转圈全程不受影响。13 项 audit / smoke / sync 全过，docs 42 个 markdown 通过；`npm pack --dry-run` 仍为 0.14.2 / 69 文件。
+- **PRTS 终端主题：全应用恢复并保护实心状态点**：DSH 原生实心状态点（完成未读绿 / 等待琥珀 / 出错红 / 空闲灰）由 `span[class$="_dot"][data-state][aria-hidden="true"]` 的 `::after` 画 6px 圆点，运行中转圈是独立边框环，`appearance="step"` 用 `_step` 真实边框/勾；侧栏高特异性规则、组件样式或伪元素冲突可能只抹掉实心点而留下加载圈。PRTS §16（生成器同步再生）最初保护侧栏会话列表，随后按用户确认扩大到**全应用所有实心 StateDot**：用高特异性 `!important` 恢复容器可见性与 `::after` 的圆形、位置和 `currentColor`，done / warning / error / idle 映射到 PRTS 已有 success / warning / danger / fg-off（深色 `#4fd18f` / `#ffb340` / `#ff5c5c` / `#4a4b4c`，浅色 `#1f8f5f` / `#b86f00` / `#c8102e` / `#b1b1b1`），覆盖会话列表、会话悬停卡片（portal）、聊天错误 / 警告、终端结果、插件管理、审批 / 待办、恢复卡片等；同时保护侧栏 `dsh-sessions-manager` 的蓝色手动未读点（accent，深色 `#18d1ff` / 浅色 `#0098dc`）。不触碰 ongoing 转圈与 `_step` 步骤圈、不覆盖组件定位布局（保留 TerminalBlock `.runState` 的绝对定位，已由 dev 实测 `position:absolute`）、不新增令牌，并尊重内联 `display:none`。dev 3081 深浅色逐场景实测均 0 失败：正常与冲突样式下全应用恢复，临时移除 §16 后侧栏 / 悬停卡片 / 外部 / 终端 / 蓝色手动未读全部隐藏（反向失败），恢复 §16 后再通过；`_step` 与 14px 转圈全程不受影响。13 项 audit / smoke / sync 全过，docs 43 个 markdown 通过；`npm pack` 为 0.14.3 / 70 文件。
 
 ### 🤖 AI 体验
 
 - **AI CSS 完整工作流（表格对照版）**：新增 `skills/_shared/workflow.md` 作为唯一权威流程，内容覆盖三种起手式（从零新建／修改现有／只读验证）、0→8 阶段门禁、令牌提取与 DSH 映射、高频坑「症状→正确→错误」、验证矩阵（静态规则、令牌真实性、深浅色/对比度、1440+826 窄屏、官方组件、交互可访问性、量测/反向验证）、L0–L3 证据分级、有/无 MCP 对照、失败回退与两轮修复上限、交付报告模板。三个命令式技能与 `skills/_shared/reference.md` 全部改为先读该工作流；`docs/ai-css-prompt.md` 中英文模板同步重写为「写/改主题 `operate_css` + 只读验证 `verify_css`」双模板，并保留 MCP 与 DSH 原版坑。
 - **插件 AI 卡片双模式 + MCP `verify_css`**：设置 →「让 AI 帮你调」新增 `ui.segments` 两段——「从零写主题」（默认，保留 5 个风格示例与空任务禁用）与「验证现有 CSS」（只读说明、全面体检／深色与对比度／窄屏与官方组件 3 个审计示例、空任务可一键复制默认体检任务、请求 `/ai-prompt?mode=verify`）；Host `/ai-prompt` 支持 `?mode=verify`（默认与 `?mode=operate` 保持旧模板，未知 mode 返回 400 `bad-prompt-mode`）；MCP `prompts/list` 新增 `verify_css`（`task` 可选，缺省全面体检），`operate_css` 保持原行为。中英文文案全走 `t()`；loader/host-api/mcp smoke 扩写并做反向验证。
+
+### 🧪 测试与验证
+
+- **反向验证**：分别改坏 Host verify 分支、客户端 verify 请求、MCP `verify_css` 名称，`host-api-smoke` / `loader-smoke` / `mcp-smoke` 均按预期 exit 1，恢复后全部 exit 0；PRTS §16 以冲突样式注入 → 临时移除 → 恢复验证全应用实心点与蓝色手动未读点「恢复通过 → 移除全部隐藏 → 恢复再通过」，`_step` 与 14px 转圈始终不受影响。
+- **dev 3081 实测**：API 默认/`?mode=operate` 一致、`?mode=verify` 返回只读验证模板、非法 mode 400 `bad-prompt-mode`；真实插件页 Playwright 验证 AI 卡片双模式切换、3 个审计示例、验证空任务可复制默认体检任务（剪贴板 2665 字符）、自定义范围（2683 字符）、创建提示词（4365 字符）、请求序列与 console/page errors 0；PRTS 深浅色状态点计算样式与截图实测通过。
+- **全量检查**：3 个语法检查 + 13 项 audit / smoke / sync + `git diff --check` 全 exit 0（audit-ui 37 类、preview-kit 410 行、accessible 0、docs 43 个 markdown、skin 通过、duplication 255/329/85、fonts 36、radii 999px×2 与 50%×2、shared-sync 最新）；`npm pack --dry-run` 70 文件，含 workflow.md、不含 media / LOCAL_README / .plan-mode。
 
 ## 0.14.2 — 界面工作台 · 反馈入口 · 命令式 AI 技能
 
