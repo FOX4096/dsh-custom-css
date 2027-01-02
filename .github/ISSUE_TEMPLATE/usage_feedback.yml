@@ -1,0 +1,44 @@
+name: 使用反馈
+description: 用过之后想说两句：哪里顺手、哪里别扭、还想要什么（不是 Bug 也可以）
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢你来聊两句。这不是必须填全的表单——**一句话也行**。
+
+        - 遇到明确的 Bug，用 [Bug 报告](https://github.com/FOX4096/dsh-custom-css/issues/new?template=bug_report.yml) 更便于排查；
+        - 有明确的功能想法，用 [功能建议](https://github.com/FOX4096/dsh-custom-css/issues/new?template=feature_request.yml)；
+        - 只是想说“用起来怎样”，就在这里写。
+
+        > 请不要贴 token、密码、私密路径或其他敏感信息；安全和隐私问题请看 [SECURITY.md](https://github.com/FOX4096/dsh-custom-css/blob/main/SECURITY.md)。
+  - type: textarea
+    id: experience
+    attributes:
+      label: 用起来怎么样 / 哪里卡住了
+      description: 好的、坏的、没看懂的地方都可以说；只说一句“挺好用”也欢迎
+      placeholder: 例如：换主题很方便；但第一次打开不知道壁纸在哪里设置……
+    validations:
+      required: true
+  - type: input
+    id: used_for
+    attributes:
+      label: 你主要用它做了什么（可选）
+      placeholder: 选主题 / 换壁纸 / 自己写 CSS / 让 AI 帮我调 / 还没用上……
+  - type: textarea
+    id: wish
+    attributes:
+      label: 还想要什么（可选）
+      description: 说场景就好，不用想实现方案
+      placeholder: 想要某套配色、某个主题、某种壁纸、某个按钮更好找……
+  - type: input
+    id: plugin_version
+    attributes:
+      label: 插件版本（可选）
+      description: 在插件详情页或 设置 → 通用 → 自定义 CSS 里能看到
+      placeholder: 例如 0.14.1
+  - type: input
+    id: dsh_version
+    attributes:
+      label: DSH 版本（可选）
+      placeholder: 例如 0.4.0-rc.1

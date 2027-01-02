@@ -14,6 +14,8 @@
 
 **dsh-custom-css** turns DSH Web GUI into a personal interface workshop: edit CSS in **Settings → General**, switch to a beautiful wallpaper, pick a theme, and preview official components — all backed by real `.css` files on your disk, applied the moment you save.
 
+Tried it? [Tell me how it went](https://github.com/FOX4096/dsh-custom-css/issues/new/choose) — bugs, ideas, or just a sentence about what worked and what didn't.
+
 ## Why you will like it
 
 - **Edit once, restyle everywhere.** Stylesheets live in `~/.dsh/custom-css/` as plain `.css` files. No rebuild, no restart — saving is applying.
@@ -58,6 +60,10 @@ The full documentation is currently written in Chinese — start with [`docs/ind
 - [Wallpaper](./docs/wallpaper.md) · [Authoring API](./docs/authoring-api.md) · [i18n](./docs/i18n.md)
 - [Compatibility](./docs/compat.md) · [Host API](./docs/api-host.md) · [Development](./docs/development.md)
 - [AI CSS prompt for MCP](./docs/ai-css-prompt.md) — ready-to-paste prompt, MCP workflow and DSH pitfalls (Chinese & English)
+
+## Feedback
+
+Found a bug, have an idea, or just tried it and want to say how it felt? Open an issue and pick a template: [Bug report](https://github.com/FOX4096/dsh-custom-css/issues/new?template=bug_report.yml) · [Feature request](https://github.com/FOX4096/dsh-custom-css/issues/new?template=feature_request.yml) · [Usage feedback](https://github.com/FOX4096/dsh-custom-css/issues/new?template=usage_feedback.yml) — a one-line note is fine, even if it is not a bug. You can also vote 「好用 / 不推荐」 on the [dshfind page](https://dshfind.com/zh/plugins/FOX4096/dsh-custom-css).
 
 ## Compatibility & license
 

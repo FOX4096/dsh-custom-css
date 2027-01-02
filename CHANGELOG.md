@@ -2,6 +2,10 @@
 
 本文件记录 `dsh-custom-css` 的用户可见变更。版本号跟随 `package.json`。
 
+## 未发布
+
+- **反馈入口**：插件详情页「壁纸设置 → 关于 → 链接」新增「反馈 / 提建议」（英文「Feedback / Ideas」），直达 GitHub Issue 模板选择页；中英文 README 增加反馈说明与入口；`.github/ISSUE_TEMPLATE/` 新增低门槛「使用反馈」模板（只需填「用起来怎么样 / 哪里卡住了」，不是 Bug 也欢迎）。
+
 ## 0.14.1 — 分页记忆 · 重置回 PRTS 默认主题 · MCP prompts 与 expectedRev
 
 一次「用起来更顺手、AI 协作更安全」的小版本：插件详情记住上次分页，重置后直接回到 PRTS 终端主题，MCP 多了可直接调用的提示词和写入防覆盖保护。

@@ -45,6 +45,7 @@
 - 兼容：DSH `0.1.2-rc.1` ~ `0.4.0-rc.1` 已真机验证；接口契约断言覆盖 `0.0.1-rc.1` ~ `0.4.1-alpha.2`（共 63 个版本）；`npm run compat` 可复跑（见「兼容性」）
 - 许可：MIT
 - 形态：DSH profile 插件（host 半 + 浏览器半），无构建步骤，`lib/*.js` 即产物
+- 反馈：用过之后想说什么都可以 —— [Bug 报告 / 功能建议 / 使用反馈](https://github.com/FOX4096/dsh-custom-css/issues/new/choose)，或去 [dshfind 详情页](https://dshfind.com/zh/plugins/FOX4096/dsh-custom-css) 点「好用 / 不推荐」。
 
 <details>
 <summary>dshfind 展示卡（440×200）</summary>
@@ -159,6 +160,7 @@ dsh plugin --profile web add dsh-custom-css
 - 想改代码：[CONTRIBUTING.md](./CONTRIBUTING.md)（本地跑起来、硬约束、发版流程）
 - 想知道内部怎么转：[开发](./docs/development.md) · [测试与巡检](./docs/testing.md)
 - 想直接看效果：[`examples/acrylic.css`](./examples/acrylic.css)（亚克力皮肤） · [`examples/showcase.css`](./examples/showcase.css)（最小示例）
+- 用过之后：欢迎在 [Issue 模板选择页](https://github.com/FOX4096/dsh-custom-css/issues/new/choose) 选「使用反馈」留一句（不是 Bug 也可以，一句话就行）；也可以在 [dshfind 详情页](https://dshfind.com/zh/plugins/FOX4096/dsh-custom-css) 点「好用 / 不推荐」。
 - 安全问题：见 [SECURITY.md](./SECURITY.md) 的私密渠道
 
 改动记录见 [CHANGELOG.md](./CHANGELOG.md)。
