@@ -59,6 +59,7 @@ try {
   assert.strictEqual(init.result.protocolVersion, '2025-11-25');
   assert.strictEqual(init.result.serverInfo.name, 'dsh-custom-css');
   assert.deepStrictEqual(init.result.capabilities.tools, {});
+  assert.deepStrictEqual(init.result.capabilities.prompts, {});
   notify('notifications/initialized');
   const ping = await request('ping');
   assert.deepStrictEqual(ping.result, {});
@@ -67,6 +68,26 @@ try {
     'activate_sheet', 'get_settings', 'get_wallpaper', 'list_sheets', 'read_sheet',
     'set_sheet_enabled', 'update_settings', 'update_wallpaper', 'write_sheet',
   ]);
+  const prompts = await request('prompts/list');
+  assert.deepStrictEqual(prompts.result.prompts.map(prompt => prompt.name), ['operate_css']);
+  assert.deepStrictEqual(prompts.result.prompts[0].arguments, [{
+    name: 'task', description: 'What the user wants changed, in their own words.', required: true,
+  }]);
+  const prompt = await request('prompts/get', { name: 'operate_css', arguments: { task: '把按钮改圆角' } });
+  assert.strictEqual(prompt.result.messages[0].role, 'user');
+  const promptText = prompt.result.messages[0].content.text;
+  assert.ok(promptText.includes('把按钮改圆角'), 'the task is substituted into the prompt');
+  assert.ok(!promptText.includes('{{TASK}}'), 'no placeholder is left behind');
+  for (const needle of ['--dsw-*', 'html body', 'scrollbar-color', 'Input', 'expectedRev', 'list_sheets']) {
+    assert.ok(promptText.includes(needle), 'the prompt carries DSH guidance: ' + needle);
+  }
+  assert.ok(!promptText.includes('## 英文提示词'), 'only the Chinese template block is served');
+  const noTask = await request('prompts/get', { name: 'operate_css', arguments: { task: '   ' } });
+  assert.strictEqual(noTask.result, undefined);
+  assert.ok(noTask.error.message.includes('task-required'));
+  const noPrompt = await request('prompts/get', { name: 'nope', arguments: { task: 'x' } });
+  assert.strictEqual(noPrompt.result, undefined);
+  assert.ok(noPrompt.error.message.includes('unknown-prompt'));
   const empty = await call('list_sheets');
   assert.strictEqual(empty.dir, styles);
   assert.deepStrictEqual(empty.files, []);
@@ -79,6 +100,21 @@ try {
   assert.ok(read.rev !== null);
   const rewritten = await call('write_sheet', { name: 'mcp-test.css', css: '.a{color:blue}' });
   assert.strictEqual(rewritten.ok, true);
+  const afterRewrite = await call('read_sheet', { name: 'mcp-test.css' });
+  assert.strictEqual(afterRewrite.css, '.a{color:blue}');
+  const guarded = await call('write_sheet', { name: 'mcp-test.css', css: '.a{color:green}', expectedRev: afterRewrite.rev });
+  assert.strictEqual(guarded.ok, true);
+  const afterGuarded = await call('read_sheet', { name: 'mcp-test.css' });
+  assert.strictEqual(afterGuarded.css, '.a{color:green}');
+  const stale = await call('write_sheet', { name: 'mcp-test.css', css: '.a{color:black}', expectedRev: afterRewrite.rev });
+  assert.strictEqual(stale.error, 'rev-conflict');
+  const afterConflict = await call('read_sheet', { name: 'mcp-test.css' });
+  assert.strictEqual(afterConflict.css, '.a{color:green}', 'a conflicting write leaves the sheet untouched');
+  assert.strictEqual(afterConflict.rev, afterGuarded.rev);
+  const badRevType = await call('write_sheet', { name: 'mcp-test.css', css: '.a{color:black}', expectedRev: 7 });
+  assert.strictEqual(badRevType.error, 'expectedRev-must-be-string');
+  const missingGuarded = await call('write_sheet', { name: 'absent.css', css: '.a{color:black}', expectedRev: '0' });
+  assert.strictEqual(missingGuarded.error, 'not-found', 'expectedRev requires an existing sheet');
   const history = await readdir(path.join(styles, '.history')).catch(() => []);
   assert.ok(history.length > 0, 'a changed sheet is snapshotted into .history');
   const active = await call('activate_sheet', { name: 'mcp-test.css' });
@@ -108,7 +144,7 @@ try {
   const badPatch = await call('update_settings', { patch: [] });
   assert.strictEqual(badPatch.error, 'bad-patch');
   assert.strictEqual(stderr, '', 'server writes no stray stderr: ' + stderr);
-  console.log('mcp-smoke: OK — initialize/ping/tools/list (9 tools), write/read/list/activate/toggle, snapshot, records, bad-name/too-large/not-found/bad-patch rejected');
+  console.log('mcp-smoke: OK — initialize/ping/tools/list (9 tools)/prompts/list (operate_css)/prompts/get (task substituted, DSH pitfalls), write/read/list/activate/toggle, expectedRev match/conflict, snapshot, records, bad-name/too-large/not-found/bad-patch rejected');
 } finally {
   child.stdin.end();
   child.kill();

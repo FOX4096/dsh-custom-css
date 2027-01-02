@@ -2,6 +2,15 @@
 
 本文件记录 `dsh-custom-css` 的用户可见变更。版本号跟随 `package.json`。
 
+## 未发布
+
+- **详情页记住上次分页**：插件详情页的「自定义壁纸 / 壁纸设置 / 官方组件预览」二级分页把当前页写入 `localStorage`（键 `dsh-custom-css:plugin-tab`），重新打开插件详情后直接回到上次停留的页；存储不可用或值非法时回退到第一页「自定义壁纸」，切换时只挂载访问过的 pane，原有懒挂载与 `hidden` 保留策略不变。
+- **重置插件恢复 PRTS 默认主题**：「重置插件」现在先向宿主取 `GET /dsh-custom-css/default-theme` 的 PRTS CSS，再把这份 CSS 交给 `POST /dsh-custom-css/archive-and-reset` 作为重置后的 `custom.css`；归档备份逻辑不变（旧文件仍进入 `.backup/<stamp>/`，可回滚）。旧宿主没有 `/default-theme` 或该请求失败时自动回退为空表重置。
+- **MCP：可直接取用的提示词**：`lib/mcp-server.js` 声明 `prompts` 能力并实现 `prompts/list` / `prompts/get`，注册 `operate_css`（必填参数 `task`）。`prompts/get` 读取 `docs/ai-css-prompt.md` 第一段中文模板并把 `{{TASK}}` 替换为任务文本，返回一条 user 消息；工具名与 9 个 MCP 工具保持不变。
+- **MCP：写入防并发覆盖**：`write_sheet` 新增可选参数 `expectedRev`。传入时先读取当前表的 rev，与传入值不一致则返回 `isError`（文本 `rev-conflict`）且不写文件；一致才写入并生成历史快照。不传 `expectedRev` 时行为与之前完全一致；新建表不能带 `expectedRev`（返回 `not-found`）。
+- 测试：`loader-smoke` 新增分页记忆（含非法值回退、写入 key）与重置恢复 PRTS（含回退校验前顺序）断言；`mcp-smoke` 新增 `prompts/list`、`prompts/get`（任务替换、坑位关键字、空任务/未知 prompt 拒绝）与 `expectedRev` 匹配/冲突/类型错误/缺表拒绝断言；三项均为反向验证（撤掉改动后断言失败）。
+- 说明：以上改动只在 `main`，未发布到 npm；`package.json` 仍为 0.14.0，待下个版本一并发布。
+
 ## 0.14.0 — PRTS 终端默认主题 · 官方组件预览 · 易用性升级 · 可选 MCP
 
 一份「打开就能用」的更新：新装默认换上 PRTS 终端主题；设置里能实时改 CSS、换壁纸；插件详情页可直接预览 21 个官方组件；还带来可选 MCP，让 AI 也能帮你调样式。

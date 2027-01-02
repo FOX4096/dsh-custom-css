@@ -728,6 +728,7 @@ async function boot({ fetchImpl, stored = new Map(), supports, dom = {}, service
     localStorage: {
       getItem: key => (storage.has(key) ? storage.get(key) : null),
       setItem: (key, value) => { storage.set(key, String(value)); },
+      removeItem: key => { storage.delete(key); },
     },
     /**
      * The browser's own file reader, as far as the wallpaper upload uses it: hand it a file,
@@ -9146,6 +9147,103 @@ const injected = { textContent: ownSheet };
     detailTree = uiBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
     const panes3 = rawFindAll(detailTree, node => String(node.props?.className ?? '') === 'dshCc_tabPane');
     assert.deepStrictEqual(panes3.map(pane => pane.props.hidden), [true, true, false]);
+    assert.strictEqual(uiBoot.storage.get('dsh-custom-css:plugin-tab'), 'preview', 'switching tabs writes the remembered key');
+
+    // The remembered detail tab survives a new page load: a fresh boot opens on the stored
+    // pane and mounts only that pane. Invalid stored values fall back to the first tab.
+    const detailFetch = async (url) => {
+      if (url.endsWith('/list')) return jsonResponse({ ok: true, dir: 'C:/css', files: [{ name: 'custom.css', bytes: 20, mtime: 1 }], active: 'custom.css' });
+      if (url.includes('/read')) return jsonResponse({ ok: true, name: 'custom.css', css: '.a{color:red}', rev: 1 });
+      if (url.endsWith('/about')) return jsonResponse({ ok: true, version: '9.9.9', dsh: null, dshCommit: null });
+      throw new Error('unexpected request: ' + url);
+    };
+    const rememberedBoot = await boot({ stored: new Map([['dsh-custom-css:plugin-tab', 'settings']]), fetchImpl: detailFetch });
+    hookIndex = 0;
+    hookSlots.length = 0;
+    const rememberedTree = rememberedBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+    const rememberedTabs = rawFind(rememberedTree, node => node.props?.role === 'tablist');
+    assert.deepStrictEqual(rememberedTabs.children.map(node => node.props['aria-selected']), ['false', 'true', 'false'], 'stored settings tab is selected on boot');
+    const rememberedPanes = rawFindAll(rememberedTree, node => String(node.props?.className ?? '') === 'dshCc_tabPane');
+    assert.strictEqual(rememberedPanes.length, 1, 'only the remembered pane mounts first');
+    assert.strictEqual(rememberedPanes[0].props.id, 'dshCc-tabs-panel-settings');
+    assert.strictEqual(rememberedPanes[0].props.hidden, false);
+    const bogusBoot = await boot({ stored: new Map([['dsh-custom-css:plugin-tab', 'bogus-pane']]), fetchImpl: detailFetch });
+    hookIndex = 0;
+    hookSlots.length = 0;
+    const bogusTree = bogusBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+    const bogusTabs = rawFind(bogusTree, node => node.props?.role === 'tablist');
+    assert.deepStrictEqual(bogusTabs.children.map(node => node.props['aria-selected']), ['true', 'false', 'false'], 'an unknown stored tab falls back to wallpaper');
+
+    // Reset restores the shipped PRTS theme: the click flow first fetches /default-theme and
+    // then posts that CSS to /archive-and-reset (the archive itself stays the host's job).
+    let resetBody = null;
+    const resetOrder = [];
+    const RESET_PRTS = '.prts{color:cyan}';
+    const resetBoot = await boot({
+      stored: new Map([['dsh-custom-css:plugin-tab', 'settings']]),
+      fetchImpl: async (url, init) => {
+        if (url.endsWith('/list')) return jsonResponse({ ok: true, dir: 'C:/css', files: [{ name: 'prts-terminal.css', bytes: 20, mtime: 1 }], active: 'prts-terminal.css' });
+        if (url.includes('/read')) return jsonResponse({ ok: true, name: 'prts-terminal.css', css: '.prts{color:red}', rev: 1 });
+        if (url.endsWith('/about')) return jsonResponse({ ok: true, version: '9.9.9', dsh: null, dshCommit: null });
+        if (url.endsWith('/default-theme')) { resetOrder.push('default-theme'); return jsonResponse({ ok: true, name: 'prts-terminal.css', css: RESET_PRTS }); }
+        if (url.endsWith('/archive-and-reset')) { resetOrder.push('archive-and-reset'); resetBody = JSON.parse(init.body); return jsonResponse({ ok: true, stamp: '1', backup: 'C:/css/.backup/1', moved: ['prts-terminal.css'], skipped: [] }); }
+        throw new Error('unexpected request: ' + url);
+      },
+    });
+    hookIndex = 0;
+    hookSlots.length = 0;
+    const resetDetail = resetBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } });
+    const panelEl = rawFind(resetDetail, node => typeof node.type === 'function' && node.type.name === 'SettingsPanel');
+    assert.ok(panelEl !== null, 'the remembered settings pane renders SettingsPanel');
+    hookIndex = 0;
+    hookSlots.length = 0;
+    let panelTree = panelEl.type(panelEl.props ?? {});
+    let resetBtn = rawButton(panelTree, '重置插件');
+    assert.ok(resetBtn !== undefined && resetBtn !== null, 'SettingsPanel exposes the reset button');
+    hookIndex = 0;
+    resetBtn.props.onClick();
+    hookIndex = 0;
+    panelTree = panelEl.type(panelEl.props ?? {});
+    const confirmResetBtn = rawButton(panelTree, '再按一次重置');
+    assert.ok(confirmResetBtn !== undefined && confirmResetBtn !== null, 'the first click only arms the reset');
+    assert.strictEqual(resetBoot.calls.filter(call => call.url.endsWith('/archive-and-reset')).length, 0, 'arming makes no host call');
+    hookIndex = 0;
+    confirmResetBtn.props.onClick();
+    await settle();
+    assert.deepStrictEqual(resetOrder, ['default-theme', 'archive-and-reset'], 'reset reads the shipped theme before archiving');
+    assert.deepStrictEqual(resetBody, { css: RESET_PRTS }, 'archive-and-reset receives the PRTS seed CSS');
+    assert.ok(resetBoot.calls.some(call => call.url.endsWith('/default-theme')), 'the client asked the host for the default theme');
+
+    // Older hosts without /default-theme (or a failed read) keep the previous empty-sheet reset.
+    let fallbackBody = null;
+    const fallbackOrder = [];
+    const fallbackBoot = await boot({
+      stored: new Map([['dsh-custom-css:plugin-tab', 'settings']]),
+      fetchImpl: async (url, init) => {
+        if (url.endsWith('/list')) return jsonResponse({ ok: true, dir: 'C:/css', files: [{ name: 'custom.css', bytes: 20, mtime: 1 }], active: 'custom.css' });
+        if (url.includes('/read')) return jsonResponse({ ok: true, name: 'custom.css', css: '.a{color:red}', rev: 1 });
+        if (url.endsWith('/about')) return jsonResponse({ ok: true, version: '9.9.9', dsh: null, dshCommit: null });
+        if (url.endsWith('/default-theme')) { fallbackOrder.push('default-theme'); return jsonResponse({ ok: false, error: 'not-found' }); }
+        if (url.endsWith('/archive-and-reset')) { fallbackOrder.push('archive-and-reset'); fallbackBody = JSON.parse(init.body); return jsonResponse({ ok: true, stamp: '1', backup: 'C:/css/.backup/1', moved: ['custom.css'], skipped: [] }); }
+        throw new Error('unexpected request: ' + url);
+      },
+    });
+    hookIndex = 0;
+    hookSlots.length = 0;
+    const fallbackEl = rawFind(fallbackBoot.registrations[1].component({ subject: { kind: 'bundle', pkg: { name: 'dsh-custom-css' } } }), node => typeof node.type === 'function' && node.type.name === 'SettingsPanel');
+    assert.ok(fallbackEl !== null);
+    hookIndex = 0;
+    hookSlots.length = 0;
+    let fallbackTree = fallbackEl.type(fallbackEl.props ?? {});
+    hookIndex = 0;
+    rawButton(fallbackTree, '重置插件').props.onClick();
+    hookIndex = 0;
+    fallbackTree = fallbackEl.type(fallbackEl.props ?? {});
+    hookIndex = 0;
+    rawButton(fallbackTree, '再按一次重置').props.onClick();
+    await settle();
+    assert.deepStrictEqual(fallbackOrder, ['default-theme', 'archive-and-reset'], 'reset still archives after a failed default-theme read');
+    assert.deepStrictEqual(fallbackBody, { css: '' }, 'a failed default-theme read falls back to the empty-sheet reset');
     const galleryEl = rawFind(detailTree, node => typeof node.type === 'function' && node.type.name === 'OfficialPreviewGallery');
     assert.ok(galleryEl !== null, 'the preview pane wraps OfficialPreviewGallery');
     hookIndex = 0;
@@ -9177,6 +9275,7 @@ const injected = { textContent: ownSheet };
   }
 
   console.log('loader-smoke: OK — shape, slots, host apply, offline fallback, seeding, highlighting, completion, validation, rule panel, property dropdowns, sheet switch, shorthand parts, save state machine, editor undo, sheet outline, variable check, capped scroll containers, picker write handoff, rule reopen handoff, string-aware scanning, comments in a declaration head, opaque url()s and nested blocks, comments in every scanner, panel binding, click targets, completion guards, element picker, selector escaping, picker label gate, no orphan CSS, honest DOM stubs, caret reveal, token scope and kind, unmount flush verified, history versions verified, find and replace verified, format verified, external sync verified, wallpaper verified, wallpaper settings verified, seat watchdog verified, selector audit verified, i18n verified, no Chinese in the English UI, editor expand / ui.tabs / gallery search / preserved panes verified');
+  console.log('loader-smoke: OK — shape, slots, host apply, offline fallback, seeding, highlighting, completion, validation, rule panel, property dropdowns, sheet switch, shorthand parts, save state machine, editor undo, sheet outline, variable check, capped scroll containers, picker write handoff, rule reopen handoff, string-aware scanning, comments in a declaration head, opaque url()s and nested blocks, comments in every scanner, panel binding, click targets, completion guards, element picker, selector escaping, picker label gate, no orphan CSS, honest DOM stubs, caret reveal, token scope and kind, unmount flush verified, history versions verified, find and replace verified, format verified, external sync verified, wallpaper verified, wallpaper settings verified, seat watchdog verified, selector audit verified, i18n verified, no Chinese in the English UI, editor expand / ui.tabs / gallery search / preserved panes / remembered detail tab / reset restores PRTS default verified');
 }
 
 main().catch((error) => {

@@ -4,7 +4,7 @@
 
 把下面的提示词连同你的需求一起交给能调用 `custom-css` MCP 工具的 AI 即可。AI 可以通过 `list_sheets` / `read_sheet` / `write_sheet` 等工具直接维护 `~/.dsh/custom-css/` 里的样式表，同时避开 DSH 原版和自定义 CSS 注入机制里最容易踩的坑。
 
-> 提示：MCP 只负责读写样式表与记录文件；它不会替你打开界面或验证视觉结果。提示词已要求 AI 如实说明验证范围。
+> 提示：MCP 只负责读写样式表与记录文件；它不会替你打开界面或验证视觉结果。提示词已要求 AI 如实说明验证范围。MCP 服务器还把下面第一段中文模板注册成了标准 MCP prompt `operate_css`（`prompts/list` / `prompts/get`，参数 `task`）：调用 `prompts/get` 时 `{{TASK}}` 会自动替换为你的任务。英文模板供手动复制，`prompts/get` 只返回中文模板块。
 
 ## 中文提示词（可直接复制）
 
@@ -16,7 +16,7 @@
 【工具与安全】
 - 只用 MCP 工具：list_sheets、read_sheet、write_sheet、activate_sheet、set_sheet_enabled、get_wallpaper、update_wallpaper、get_settings、update_settings。不要读写其他目录、启动命令、读取凭据，也不要把 token / 密码写进 CSS。
 - 先 list_sheets 看 active / disabled / 文件列表，再 read_sheet 读目标表完整内容（包括注释）。不要凭猜测覆盖整张表；优先在用户指定表上做最小改动，实验性改动用新表名 `ai-xxx.css`，只有用户要求时才 activate。
-- write_sheet 必须提交完整 CSS 文本（不是 diff 或追加片段）；它会自动保存历史快照。不要删除或重命名用户文件。
+- write_sheet 必须提交完整 CSS 文本（不是 diff 或追加片段）；它会自动保存历史快照。不要删除或重命名用户文件。修改已有表时把 read_sheet 返回的 `rev` 作为 `expectedRev` 一起传给 write_sheet；如果表在此期间被别人改过，会返回 `isError` 且文本为 `rev-conflict`，此时重新 `read_sheet`、合并改动后再写，绝不绕过或盲重试覆盖。新建表不要传 expectedRev（会得到 not-found）。
 
 【DSH 原版关键坑（必须遵守）】
 1. DSH 的 `--dsw-*` 令牌定义在 `body` 上，不在 `:root`。引用 `--dsw-*` 的自定义变量必须定义在 `body` / `html body`；写在 `:root` 会解析为空并让整条声明静默失效。改 token 用 `body` 或 `body[data-ds-dark-theme]`，必要时用 `html body` 提高特异性。
@@ -43,7 +43,7 @@ User task: {{TASK}}
 
 [Tools and safety]
 - Use only these MCP tools: list_sheets, read_sheet, write_sheet, activate_sheet, set_sheet_enabled, get_wallpaper, update_wallpaper, get_settings, update_settings. Never read or write outside the extension directory, start commands, read credentials, or put tokens/passwords into CSS.
-- Start with list_sheets to inspect active/disabled/files, then read_sheet to read the complete target sheet including comments. Never overwrite a whole sheet blindly; make the smallest change on the user-named sheet. Use a new sheet name like `ai-xxx.css` for experiments, and call activate only when the user asks. `write_sheet` takes complete CSS text (not a diff or append fragment); it snapshots history automatically. Do not delete or rename user files.
+- Start with list_sheets to inspect active/disabled/files, then read_sheet to read the complete target sheet including comments. Never overwrite a whole sheet blindly; make the smallest change on the user-named sheet. Use a new sheet name like `ai-xxx.css` for experiments, and call activate only when the user asks. `write_sheet` takes complete CSS text (not a diff or append fragment); it snapshots history automatically. For an existing sheet, pass the `rev` returned by `read_sheet` as `expectedRev`; if the sheet changed in the meantime the call returns `isError` with `rev-conflict` — re-read, merge, then write. Never bypass or blindly retry over a conflict. Omit `expectedRev` when creating a new sheet (it would return not-found). Do not delete or rename user files.
 
 [DSH pitfalls you must respect]
 1. DSH defines `--dsw-*` tokens on `body`, not `:root`. Custom properties that reference `--dsw-*` must be declared on `body` / `html body`; on `:root` they resolve to empty and silently drop the whole declaration. Override tokens on `body` or `body[data-ds-dark-theme]`, using `html body` when specificity is needed.
@@ -64,7 +64,7 @@ User task: {{TASK}}
 ## 快速检查清单
 
 - 工具边界：只动 `custom-css` 目录里的表和 `wallpaper.json.css` / `settings.json.css`；不碰其它插件、不读凭据。
-- 修改前：`list_sheets` 确认 active / disabled，`read_sheet` 读完整原文；修改用 `write_sheet` 写完整 CSS（自动生成历史快照）。
+- 修改前：`list_sheets` 确认 active / disabled，`read_sheet` 读完整原文与 rev；修改用 `write_sheet` 写完整 CSS（自动生成历史快照），已有表带 `expectedRev`，遇到 `rev-conflict` 先重新读取再合并。
 - 修改后：回报表名、字节数、rev、是否 active、验证路径和回滚方式；不要宣称未验证的 UI 结果。
 - 视觉验证时同时看浅色与深色、窄屏（如 826px）和 1440px；重点检查官方 Input 单框、推荐徽标对比、Tag solid 字色、Tooltip/kbd、滚动条与 sticky 工具条。
 

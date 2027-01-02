@@ -2,7 +2,7 @@
 
 给接手的人（或下一个会话的自己）：**现状、怎么验、哪些地方别再翻烧饼、还剩什么**。
 
-> 写这份文档时的状态：`package.json` = **0.14.0**（0.14.0 新增 PRTS 终端示例皮肤 + 兼容表更新到 0.4.1-alpha.2 + 0.4.0-rc.1 真机验证，**待发版**；0.13.1 及之前已发布），`loader-smoke` 全绿、
+> 写这份文档时的状态：`package.json` = **0.14.0**（0.14.0 已发布于 npm 与 GitHub Release，tag `v0.14.0`；main 上另有未发布的第二轮优化：详情分页记忆、重置回 PRTS、MCP prompts 与 `expectedRev`，待下个版本发布），`loader-smoke` 全绿、
 > 八个审计逐个通过。host 半改过，验收前先重启 dsh。
 > 后面几节的提交号是历史锚点，不再随发版更新。
 
@@ -33,11 +33,12 @@
 - `lib/index.js`：host 侧（文件 API、设置 schema、注入、可选 MCP 注册）。
 - 默认 PRTS 主题：`GET /dsh-custom-css/default-theme`（同样走请求围栏）返回包内 `examples/prts-terminal.css`；`bootstrap()` 在 `files.length === 0` 且无 legacy localStorage 时创建并激活 `prts-terminal.css`；有 legacy 时仍迁移到 `custom.css`；接口失败回退旧的空 `custom.css` 行为。
 - 国际化：`locale/zh.json` / `locale/en.json` 提供插件管理页标题与描述；`dshCss.help()` 全部走 `t("api.help.*")`；`README.en.md` / `examples/README.en.md` 为英文落地页，`README.md` 顶部有语言切换。
-- `lib/mcp-server.js`：零依赖 stdio MCP 服务（9 个工具，列出/读写/切换样式表与壁纸/设置记录）。
+- `lib/mcp-server.js`：零依赖 stdio MCP 服务（9 个工具，列出/读写/切换样式表与壁纸/设置记录）；另声明 `prompts` 能力，`prompts/list` / `prompts/get` 提供 `operate_css`（参数 `task`，读取 `docs/ai-css-prompt.md` 第一段模板并替换 `{{TASK}}`）；`write_sheet` 支持可选 `expectedRev`，不一致返回 `rev-conflict`。
 - `lib/client.js`：全部界面（约 1.25 万行，浏览器侧，**没有构建**，`ROW_CSS` 是拼起来的样式数组）。
-- 插件详情页「设置」里的二级分页：`plugins.detail.section` 只注册一个 `custom-css-tabs`（order 20）→ `CustomCssTabsSection`，内部用 `ui.tabs` 切换「自定义壁纸 / 壁纸设置 / 官方组件预览」三页（默认壁纸；真 tablist/tab、方向键可达、无外框、选中实底 accent）。不再注册 `plugins.tab`、`custom-css-wallpaper`、`custom-css-wallpaper-settings`。三个 pane 懒挂载后保留在 DOM，非当前页用 `hidden` 隐藏，切换不会丢壁纸 URL 草稿、提示、设置页状态或画廊搜索词。画廊 `OfficialPreviewGallery`（21 个样本）顶部有 sticky 工具条：搜索框、6 个分组跳转和命中计数，搜索无结果时显示空态；不 import 官方 React 模块，只用官方 CSS Module 类名 + DOM/ARIA 结构，类名前缀从 CSSOM 后缀解析、回退 DSH 0.4.0-rc.1 表。
+- 重置插件：`resetPlugin()` 先 `GET /default-theme` 取 PRTS CSS，再 `POST /archive-and-reset { css }`；接口失败回退旧的 `{}` 空表重置。归档目录与备份规则由 host 保持不变。
+- 插件详情页「设置」里的二级分页：`plugins.detail.section` 只注册一个 `custom-css-tabs`（order 20）→ `CustomCssTabsSection`，内部用 `ui.tabs` 切换「自定义壁纸 / 壁纸设置 / 官方组件预览」三页（默认壁纸；真 tablist/tab、方向键可达、无外框、选中实底 accent）。不再注册 `plugins.tab`、`custom-css-wallpaper`、`custom-css-wallpaper-settings`。当前分页记忆在 `localStorage` 的 `dsh-custom-css:plugin-tab`（只接受 wallpaper / settings / preview，其余回退 wallpaper），读取/写入都带 try/catch。三个 pane 懒挂载后保留在 DOM，非当前页用 `hidden` 隐藏，切换不会丢壁纸 URL 草稿、提示、设置页状态或画廊搜索词。画廊 `OfficialPreviewGallery`（21 个样本）顶部有 sticky 工具条：搜索框、6 个分组跳转和命中计数，搜索无结果时显示空态；不 import 官方 React 模块，只用官方 CSS Module 类名 + DOM/ARIA 结构，类名前缀从 CSSOM 后缀解析、回退 DSH 0.4.0-rc.1 表。
 - 设置→通用的 CSS 编辑器：工具条「放大编辑 / 收起编辑」给 `.dshCc_editorWrap` 加 `.dshCc_editorFull`（`height:min(72vh,720px)`），文本/保存状态不变，Esc 收起；不用 fixed 浮层，避开设置对话框的 transform/overflow 坑。
-- 可选 MCP：`lib/mcp-server.js` 是零依赖 stdio JSON-RPC 服务（newline-delimited），`lib/index.js` 的 `apply` 在 `mcpManager` 存在时 `register('custom-css', { transport:'stdio', command: process.execPath, args:[mcp-server.js], env:{ DSH_HOME } })`；无 `mcpManager` 的环境自动跳过。工具 9 个：list_sheets / read_sheet / write_sheet / activate_sheet / set_sheet_enabled / get_wallpaper / update_wallpaper / get_settings / update_settings；写入复用 host 的路径校验、快照与 1MB 上限，只操作扩展自己的 `custom-css` 目录。`node tests/mcp-smoke.mjs` 用真实子进程握手并跑全工具与拒绝路径。
+- 可选 MCP：`lib/mcp-server.js` 是零依赖 stdio JSON-RPC 服务（newline-delimited），`lib/index.js` 的 `apply` 在 `mcpManager` 存在时 `register('custom-css', { transport:'stdio', command: process.execPath, args:[mcp-server.js], env:{ DSH_HOME } })`；无 `mcpManager` 的环境自动跳过。工具 9 个：list_sheets / read_sheet / write_sheet / activate_sheet / set_sheet_enabled / get_wallpaper / update_wallpaper / get_settings / update_settings；写入复用 host 的路径校验、快照与 1MB 上限，只操作扩展自己的 `custom-css` 目录；`write_sheet` 传 `expectedRev` 时先 `read` 比对 rev，不一致返回 `isError` + `rev-conflict` 且不写入。`node tests/mcp-smoke.mjs` 用真实子进程握手并跑全工具与拒绝路径。
 - 账号菜单宽度跟随（`fitMenuToTrigger`）：只在触发器宽度 ≥160px 且视口 ≥900px 时复制触发器宽度；折叠成 36px 图标栏或窄屏下直接跳过并清掉之前写入的内联宽度，让菜单用自然宽度（实测 171px，设置 / 意见反馈 / 登录 文字不再被裁成图标）。
 - 另两套主题（`examples/acrylic.css` 与真实存储 `aurora-nexus.css`）按同一轮官方组件预览审计升级：acrylic 修 `Tag[data-tone=solid]` 文字实色（浅白/深墨）、深色选中分页改深字、sticky 画廊工具条 80% 底 + 20px 毛玻璃（并把 `.dshPv_toolbar` 加入 §5b 的 backdrop-filter 放行名单）；aurora 把过期 `#dsh-custom-css-textarea` 演示样式换成当前 `.dshCc_editorWrap/.dshCc_editor` 选择器、深色选中分页改深字、工具条 96% 底；画廊 HoverCard 样例加官方 `surfaceTheme` 类，非 PRTS 主题不再深底深字。
 - PRTS §3 `--dsw-specific-sidebar-nav-item-active-accent` 是 QuestionComposer 推荐徽标的底色（不是文字色），必须映射 accent-subtle；若映射为 accent，会与徽标文字色 `--dsw-alias-button-info-fill`（同为 accent）重合，只显示纯色方块、看不到「推荐」。
