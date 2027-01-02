@@ -73,6 +73,16 @@ Then open **Settings → General**, scroll below **Appearance**, and look for **
 
 All three ship with the repository and the npm package. See [`examples/README.md`](./examples/README.en.md) for details (Chinese guide: [`examples/README.md`](./examples/README.md)).
 
+## Command-triggered AI skills
+
+After installing, run these in a DSH session (requires the DSH `skills` service; on older hosts copy the packaged `skills/` into `~/.dsh/skills/`):
+
+- `/dsh-css-from-web restyle DSH after shadcn/ui colors and radii` — a component library name or any page URL;
+- `/dsh-css-from-image` — paste a screenshot or reference image;
+- `/dsh-css-theme make the UI a warm, easy-on-the-eyes theme` — write or adjust from a description.
+
+The skill tells the AI to use its own web/vision tools for the real reference and write original CSS with DSH `--dsw-*` tokens: through the `custom-css` MCP tools (as a new `ai-*.css` sheet) when available, or as paste-ready CSS otherwise. The plugin itself never fetches a page. See [Skills](./docs/skills.md) (Chinese).
+
 ## Documentation
 
 The full documentation is currently written in Chinese — start with [`docs/index.md`](./docs/index.md). Handy entry points:

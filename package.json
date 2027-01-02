@@ -46,7 +46,8 @@
     "SECURITY.md",
     "LICENSE",
     "locale",
-    "README.en.md"
+    "README.en.md",
+    "skills"
   ],
   "keywords": [
     "dsh",

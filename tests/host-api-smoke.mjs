@@ -38,6 +38,7 @@ const effectCleanups = [];
 const fakeRelease = { version: '0.2.1-rc.2', commit: 'abc1234' };
 
 const mcpRegistrations = [];
+const skillRegistrations = [];
 const effect = (register) => {
   const cleanup = register();
   effectCleanups.push(cleanup);
@@ -45,6 +46,18 @@ const effect = (register) => {
 };
 const ctx = {
   inject(services, body) {
+    if (services.length === 1 && services[0] === 'skills') {
+      body({
+        effect,
+        skills: {
+          register(skill) {
+            skillRegistrations.push(skill);
+            return () => { skill.disposed = true; };
+          },
+        },
+      });
+      return;
+    }
     if (services.length === 1 && services[0] === 'mcpManager') {
       body({
         effect,
@@ -105,6 +118,33 @@ assert.strictEqual(mcpRegistrations[0].entry.command, process.execPath);
 assert.ok(String(mcpRegistrations[0].entry.args?.[0]).endsWith('mcp-server.js'), 'the registration launches lib/mcp-server.js');
 assert.strictEqual(mcpRegistrations[0].entry.env.DSH_HOME, path.dirname(stylesDir), 'the child gets the same DSH_HOME as this host');
 assert.strictEqual(mcpRegistrations[0].entry.toolCallTimeoutMs, 30000);
+
+// The three command-triggered AI skills bundled in skills/ are registered through ctx.skills.
+assert.strictEqual(skillRegistrations.length, 3, 'the plugin registers its three command-triggered skills');
+assert.deepStrictEqual(
+  skillRegistrations.map(skill => skill.name),
+  ['dsh-css-from-web', 'dsh-css-from-image', 'dsh-css-theme'],
+  'skill names are the documented kebab-case commands',
+);
+for (const skill of skillRegistrations) {
+  assert.strictEqual(skill.source, 'runtime', skill.name + ' is a runtime skill');
+  assert.strictEqual(skill.provider, 'dsh-custom-css', skill.name + ' names its provider');
+  assert.deepStrictEqual(skill.invocation, { modelInvocable: true, userInvocable: true }, skill.name + ' is both user- and model-invocable');
+  assert.ok(typeof skill.description === 'string' && skill.description.length > 10, skill.name + ' carries a routing description');
+  assert.ok(typeof skill.content === 'string' && skill.content.length > 200, skill.name + ' carries the instruction body');
+  assert.ok(!skill.content.startsWith('---'), skill.name + ' body has its frontmatter stripped');
+  assert.ok(skill.content.includes('reference.md'), skill.name + ' points at the shared reference');
+  assert.strictEqual(skill.resourceBase.kind, 'directory', skill.name + ' exposes its packaged skill directory');
+  assert.ok(String(skill.resourceBase.path).replace(/[\\/]+$/, '').endsWith(skill.name), skill.name + ' resourceBase points at skills/' + skill.name);
+  const body = await readFile(new URL('../skills/' + skill.name + '/SKILL.md', import.meta.url), 'utf8');
+  assert.ok(body.startsWith('---') && body.includes('name: ' + skill.name), skill.name + ' SKILL.md frontmatter names the skill');
+  assert.ok(skill.content.includes('write_sheet') && skill.content.includes('expectedRev'), skill.name + ' teaches the safe write workflow');
+}
+const sharedReference = await readFile(new URL('../skills/_shared/reference.md', import.meta.url), 'utf8');
+for (const needle of ['--background', 'colorPrimary', '--dsw-alias-bg-base', '版权', 'write_sheet', 'expectedRev', 'body[data-ds-dark-theme]', 'rev-conflict']) {
+  assert.ok(sharedReference.includes(needle), 'shared skill reference carries: ' + needle);
+}
+assert.ok(skillRegistrations.find(skill => skill.name === 'dsh-css-from-web').content.includes('dsh-css-from-web'), 'web skill names its command');
 
 /**
  * Drive the mounted handler with a fake request.
@@ -294,9 +334,11 @@ let secondRoute;
 // the end: a real watcher here would outlive its own directory and keep the process alive (see
 // the first `apply` call), so this second mount skips it too.
 let secondMcp = 0;
+let secondSkills = 0;
 apply({
   inject: (services, body) => {
     if (services[0] === 'mcpManager') { secondMcp += 1; return; }
+    if (services[0] === 'skills') { secondSkills += 1; return; }
     assert.deepStrictEqual(services, ['webServer']);
     body({
       effect: register => register(),
@@ -306,6 +348,7 @@ apply({
   get: (name) => (name === 'clientModules' ? { release: fakeRelease } : undefined),
 }, { watch: false });
 assert.strictEqual(secondMcp, 1, 'a host without mcpManager still asks optionally, and does not register');
+assert.strictEqual(secondSkills, 1, 'a host without a skills service still asks optionally and keeps loading');
 const req = Readable.from([]);
 req.method = 'GET';
 req.url = '/dsh-custom-css/list';

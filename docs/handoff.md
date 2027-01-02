@@ -2,7 +2,7 @@
 
 给接手的人（或下一个会话的自己）：**现状、怎么验、哪些地方别再翻烧饼、还剩什么**。
 
-> 写这份文档时的状态：`package.json` = **0.14.1**（0.14.1 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.1`，publish workflow `53247809859` success；新增详情分页记忆、重置回 PRTS 默认主题、MCP prompts `operate_css` 与 `write_sheet.expectedRev`；0.14.0 已于此前发布，tag `v0.14.0`；main 上另有未发布改动：反馈入口（设置面板「关于 → 链接」新增「反馈 / 提建议」、中英文 README 反馈说明、GitHub「使用反馈」Issue 模板）与门面展示（README 首屏重写、7 张真实截图 + `media/demo.gif`、GitHub About/topics/homepage 更新）与 AI 卡片（设置页「让 AI 帮你调」、host `/ai-prompt`、`/about.mcp`），`loader-smoke` 全绿、
+> 写这份文档时的状态：`package.json` = **0.14.1**（0.14.1 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.1`，publish workflow `53247809859` success；新增详情分页记忆、重置回 PRTS 默认主题、MCP prompts `operate_css` 与 `write_sheet.expectedRev`；0.14.0 已于此前发布，tag `v0.14.0`；main 上另有未发布改动：反馈入口（设置面板「关于 → 链接」新增「反馈 / 提建议」、中英文 README 反馈说明、GitHub「使用反馈」Issue 模板）与门面展示（README 首屏重写、7 张真实截图 + `media/demo.gif`、GitHub About/topics/homepage 更新）与 AI 卡片（设置页「让 AI 帮你调」、host `/ai-prompt`、`/about.mcp`）与命令式 AI 技能（`ctx.skills` 自动注册 `dsh-css-from-web` / `dsh-css-from-image` / `dsh-css-theme`，`skills/` 随包），`loader-smoke` 全绿、
 > 八个审计逐个通过。host 半改过，验收前先重启 dsh。
 > 后面几节的提交号是历史锚点，不再随发版更新。
 
@@ -37,6 +37,7 @@
 - `lib/client.js`：全部界面（约 1.25 万行，浏览器侧，**没有构建**，`ROW_CSS` 是拼起来的样式数组）。
 - 重置插件：`resetPlugin()` 先 `GET /default-theme` 取 PRTS CSS，再 `POST /archive-and-reset { css }`；接口失败回退旧的空表重置（`{ css: '' }`）。归档目录与备份规则由 host 保持不变。
 - 「让 AI 帮你调」：`SettingsPanel`「壁纸设置」分页有输入想法、5 个示例、「复制提示词」按钮与结果状态；host `GET /dsh-custom-css/ai-prompt` 读取 `docs/ai-css-prompt.md` 第一段 `~~~~text` 模板（与 MCP `operate_css` 同源），`/about` 返回 `mcp` 布尔值。
+- 命令式 AI 技能（Skills）：`lib/index.js` 末尾 `ctx.inject(['skills'], ...)` 读取 `skills/<name>/SKILL.md`（去 frontmatter），注册 3 个 runtime skill（`dsh-css-from-web`、`dsh-css-from-image`、`dsh-css-theme`），`resourceBase` 指向各技能目录；共享知识 `skills/_shared/reference.md`；`package.json` 的 `files` 含 `skills`。无 `skills` 服务自动跳过。
 - 插件详情页「设置」里的二级分页：`plugins.detail.section` 只注册一个 `custom-css-tabs`（order 20）→ `CustomCssTabsSection`，内部用 `ui.tabs` 切换「自定义壁纸 / 壁纸设置 / 官方组件预览」三页（默认壁纸；真 tablist/tab、方向键可达、无外框、选中实底 accent）。不再注册 `plugins.tab`、`custom-css-wallpaper`、`custom-css-wallpaper-settings`。当前分页记忆在 `localStorage` 的 `dsh-custom-css:plugin-tab`（只接受 wallpaper / settings / preview，其余回退 wallpaper），读取/写入都带 try/catch。三个 pane 懒挂载后保留在 DOM，非当前页用 `hidden` 隐藏，切换不会丢壁纸 URL 草稿、提示、设置页状态或画廊搜索词。画廊 `OfficialPreviewGallery`（21 个样本）顶部有 sticky 工具条：搜索框、6 个分组跳转和命中计数，搜索无结果时显示空态；不 import 官方 React 模块，只用官方 CSS Module 类名 + DOM/ARIA 结构，类名前缀从 CSSOM 后缀解析、回退 DSH 0.4.0-rc.1 表。
 - 设置→通用的 CSS 编辑器：工具条「放大编辑 / 收起编辑」给 `.dshCc_editorWrap` 加 `.dshCc_editorFull`（`height:min(72vh,720px)`），文本/保存状态不变，Esc 收起；不用 fixed 浮层，避开设置对话框的 transform/overflow 坑。
 - 可选 MCP：`lib/mcp-server.js` 是零依赖 stdio JSON-RPC 服务（newline-delimited），`lib/index.js` 的 `apply` 在 `mcpManager` 存在时 `register('custom-css', { transport:'stdio', command: process.execPath, args:[mcp-server.js], env:{ DSH_HOME } })`；无 `mcpManager` 的环境自动跳过。工具 9 个：list_sheets / read_sheet / write_sheet / activate_sheet / set_sheet_enabled / get_wallpaper / update_wallpaper / get_settings / update_settings；写入复用 host 的路径校验、快照与 1MB 上限，只操作扩展自己的 `custom-css` 目录；`write_sheet` 传 `expectedRev` 时先 `read` 比对 rev，不一致返回 `isError` + `rev-conflict` 且不写入。`node tests/mcp-smoke.mjs` 用真实子进程握手并跑全工具与拒绝路径。

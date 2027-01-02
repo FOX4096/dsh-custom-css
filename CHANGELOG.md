@@ -7,6 +7,7 @@
 - **反馈入口**：插件详情页「壁纸设置 → 关于 → 链接」新增「反馈 / 提建议」（英文「Feedback / Ideas」），直达 GitHub Issue 模板选择页；中英文 README 增加反馈说明与入口；`.github/ISSUE_TEMPLATE/` 新增低门槛「使用反馈」模板（只需填「用起来怎么样 / 哪里卡住了」，不是 Bug 也欢迎）。
 - **门面与展示**：中英文 README 首屏改成「界面工作台」定位（不会写 CSS 也能一键换主题、换壁纸；会写 CSS 更顺手；AI 可帮调样式）；新增 7 张真实界面截图（`media/screenshots/`）与 10 秒演示 `media/demo.gif`；GitHub About、topics（新增 wallpaper / ui-customization / theme-switcher / mcp / ai）与 homepage 更新为 dshfind 详情页。
 - **反馈处理约定**：中英文 README 的反馈说明补上「每条都会看；能修的进 CHANGELOG，暂缓 / 做不了的说明原因」。
+- **命令式 AI 技能（Skills）**：随包新增 `skills/dsh-css-from-web`、`skills/dsh-css-from-image`、`skills/dsh-css-theme`（各含 `SKILL.md`）与共享 `skills/_shared/reference.md`（参考读取流程、外部组件库令牌→DSH `--dsw-*` 映射、DSH 坑、写入/回滚、版权与可访问性规则）；插件 host 在 DSH 提供 `skills` 服务时用 `ctx.skills.register(...)` 自动注册（`source: runtime`、provider `dsh-custom-css`、用户与模型均可调用）；没有 `skills` 服务时自动跳过，支持手动复制 `skills/` 到 `~/.dsh/skills/`。设置页 AI 卡片提示命令用法，README 中英与 `docs/skills.md`、`docs/ai-css-prompt.md` 同步说明；插件自身仍不联网、不新增运行时依赖、MCP 9 个工具不变。
 - **让 AI 帮你调（设置卡片）**：插件详情页「壁纸设置」新增「让 AI 帮你调」分组：输入想法或点 5 个示例（终端绿 / 护眼暖色 / 磨砂侧栏 / 圆角按钮 / 更大字号），点「复制提示词」即可把 `docs/ai-css-prompt.md` 的中文模板（`{{TASK}}` 已替换）复制到剪贴板；宿主新增 `GET /dsh-custom-css/ai-prompt` 与 MCP `operate_css` 共用同一份模板，`/about` 增加 `mcp` 注册状态并在卡片里提示 MCP 已就绪；README 中英文加 AI 卡片截图，`docs/ai-css-prompt.md` 加免 MCP 使用说明。
 
 ## 0.14.1 — 分页记忆 · 重置回 PRTS 默认主题 · MCP prompts 与 expectedRev

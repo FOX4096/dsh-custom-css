@@ -119,6 +119,16 @@ dsh plugin --profile web add dsh-custom-css
 
 三套都随仓库 / npm 包分发，样式表可在自定义 CSS 文件下拉里直接切换；更多说明见 [`examples/README.md`](./examples/README.md)（[English guide](./examples/README.en.md)）。
 
+## 用命令让 AI 仿网页 / 组件库（Skills）
+
+安装后，在 DSH 会话里可以直接输入这些命令（需要当前 DSH 支持 `skills` 服务；旧宿主可把包内 `skills/` 手动放进 `~/.dsh/skills/`）：
+
+- `/dsh-css-from-web 参考 shadcn/ui 的配色和圆角，做一套浅色主题` —— 组件库或任意网页 URL 都行；
+- `/dsh-css-from-image` —— 粘贴一张界面截图或参考图；
+- `/dsh-css-theme 把界面改成护眼暖色` —— 按描述写/改主题。
+
+技能会让 AI 用自己可用的网页 / 截图能力读取真实参考，按 DSH 的 `--dsw-*` 令牌写**原创 CSS**；接了 `custom-css` MCP 工具就直接写入新表，没有就给你完整 CSS 粘贴。插件本身不抓网页。详见 [命令式 AI 技能](./docs/skills.md)。
+
 ## 文档
 
 按「想做什么」找，完整索引在 [`docs/index.md`](./docs/index.md)。

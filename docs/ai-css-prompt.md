@@ -63,6 +63,15 @@ User task: {{TASK}}
 1. Read the active sheet and relevant wallpaper/settings records. 2. Choose the smallest change. 3. Write complete CSS preserving existing comments and unrelated rules. 4. Report the sheet name, bytes/rev, whether it is active, what changed, how to verify in the UI, and how to roll back (history version or previous sheet). MCP only writes files; tell the user to refresh or switch sheets when needed. Never claim the UI was verified unless you actually checked it.
 ~~~~
 
+## 参考网页 / 组件库 / 截图
+
+想仿 shadcn/ui、Ant Design 等组件库、任意网页或截图时，还可以直接用命令式技能：`/dsh-css-from-web` 与 `/dsh-css-from-image`（以及按描述写主题的 `/dsh-css-theme`），它们共享 `skills/_shared/reference.md` 里的设计令牌映射、版权与写入规则。要点：
+
+- 让 AI 读取**真实**页面/图片（用 web_search / web_fetch / 浏览器 / 视觉能力），不要只凭库名猜；读不到就请用户贴 CSS 或截图。
+- 提取背景/表面、文本、边框、主色、圆角、阴影、字体气质、间距与状态，先列令牌再写 CSS；映射到 DSH 的 `--dsw-*`（`--dsw-alias-bg-base` / `layer-1/2/3`、`--dsw-alias-label-*`、`--dsw-alias-border-l1/2/3`、`--dsw-alias-brand-primary`、`--dsw-alias-button-primary-fill`、`--dsw-radius-*` 等；以 `examples/prts-terminal.css` 与实际令牌为准，不编造）。
+- 只做「风格灵感」的**原创 CSS**：不整站复制网页 CSS/HTML、图片、字体、logo，不绕过登录/付费墙/反爬，不声称官方复刻；注意对比度、focus 轮廓与 `prefers-reduced-motion`。
+- 写入：有 MCP 工具时默认新建 `ai-<名字>.css`；改已有表必须带 `expectedRev`，`rev-conflict` 就重新读取合并。没有 MCP 工具时给完整 CSS 与保存步骤，并说明未写盘。
+
 ## 快速检查清单
 
 - 工具边界：只动 `custom-css` 目录里的表和 `wallpaper.json.css` / `settings.json.css`；不碰其它插件、不读凭据。
