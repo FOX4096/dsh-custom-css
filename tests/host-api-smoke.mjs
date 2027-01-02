@@ -258,6 +258,16 @@ assert.strictEqual(launched.length, 1, 'a refused open never reaches the launche
 const unknown = await call('GET', '/dsh-custom-css/nope');
 assert.strictEqual(unknown.status, 404);
 
+// --- the shipped default theme ----------------------------------------------
+const defaultTheme = await call('GET', '/dsh-custom-css/default-theme');
+assert.strictEqual(defaultTheme.status, 200, 'the default theme route serves the shipped PRTS theme');
+assert.strictEqual(defaultTheme.payload.name, 'prts-terminal.css');
+assert.strictEqual(
+  defaultTheme.payload.css,
+  await readFile(new URL('../examples/prts-terminal.css', import.meta.url), 'utf8'),
+  'the response is byte-for-byte the example bundled in the package',
+);
+
 // --- the fence is load-bearing ---------------------------------------------
 fenceVerdict = 401;
 const fenced = await call('GET', '/dsh-custom-css/list');

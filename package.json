@@ -1,7 +1,7 @@
 {
   "name": "dsh-custom-css",
   "version": "0.14.0",
-  "description": "DSH Web GUI 扩展：设置 → 通用 里的自定义 CSS 编辑器，以及一个不用写 CSS 的自定义壁纸面板。",
+  "description": "Live CSS editor, wallpaper studio, official component gallery, three curated themes, and optional MCP tools for DSH Web GUI — restyle your interface instantly.",
   "icon": "./assets/icon.svg",
   "license": "MIT",
   "author": "FOX4096",
@@ -29,7 +29,8 @@
     "./client": {
       "default": "./lib/client.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "files": [
     "lib/**/*.js",
@@ -43,7 +44,9 @@
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
-    "LICENSE"
+    "LICENSE",
+    "locale",
+    "README.en.md"
   ],
   "keywords": [
     "dsh",
@@ -51,10 +54,15 @@
     "deepseek-harness",
     "custom-css",
     "theme",
-    "appearance"
+    "appearance",
+    "css-editor",
+    "wallpaper",
+    "mcp",
+    "live-reload",
+    "ui-theme"
   ],
   "scripts": {
-    "test": "node tests/loader-smoke.cjs && node tests/host-api-smoke.mjs && node tests/probe-strict-smoke.mjs",
+    "test": "node tests/loader-smoke.cjs && node tests/host-api-smoke.mjs && node tests/probe-strict-smoke.mjs && node tests/mcp-smoke.mjs",
     "compat": "node tests/compat-matrix.mjs",
     "compat:check": "node tests/update-compat.mjs",
     "compat:update": "node tests/update-compat.mjs --write",

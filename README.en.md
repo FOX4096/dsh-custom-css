@@ -1,0 +1,67 @@
+# dsh-custom-css
+
+**English** | [中文](./README.md)
+
+<div align="center">
+  <img src="https://cdn.jsdelivr.net/gh/FOX4096/dsh-custom-css@main/assets/icon.svg" width="88" height="88" alt="dsh-custom-css icon: dark gradient rounded square with white braces and three declaration lines"><br /><br />
+  <b style="font-size: 1.15em;">No restart. No build. Write CSS in DSH settings and watch the whole UI change instantly.</b><br />
+  <b>Live CSS editor · No-code wallpaper studio · Official component gallery · Three curated themes · Optional MCP</b><br /><br />
+  <a href="https://github.com/FOX4096/dsh-custom-css/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/FOX4096/dsh-custom-css/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://www.npmjs.com/package/dsh-custom-css"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-custom-css?color=3156af"></a>
+  <a href="https://github.com/FOX4096/dsh-custom-css/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/FOX4096/dsh-custom-css?color=3156af"></a>
+  <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+</div>
+
+**dsh-custom-css** turns DSH Web GUI into a personal interface workshop: edit CSS in **Settings → General**, switch to a beautiful wallpaper, pick a theme, and preview official components — all backed by real `.css` files on your disk, applied the moment you save.
+
+## Why you will like it
+
+- **Edit once, restyle everywhere.** Stylesheets live in `~/.dsh/custom-css/` as plain `.css` files. No rebuild, no restart — saving is applying.
+- **A DevTools-grade editor inside Settings.** Line numbers, syntax highlighting, completion, a rule/declaration panel, property dictionary, formatting checks, find & replace, undo/redo, and version history — plus a one-click expanded editing mode.
+- **A theme without writing CSS.** Pick a local image as your wallpaper and tune transparency, brightness, rotation, blur, and a corner clock from the plugin page.
+- **Official component gallery.** 21 static specimens (Button, Input, Switch, Tag, Tooltip, tool cards, Markdown, JsonTree and more) rendered with the current skin; search and jump between groups to audit a theme at a glance.
+- **Three curated themes included.** PRTS Terminal (the default on a fresh install), Acrylic, and Aurora Nexus — ready to import and switch between from the file dropdown.
+- **AI-friendly by design.** An optional MCP server named `custom-css` exposes 9 tools so agents can list, read, write, activate, and toggle stylesheets and update wallpaper/settings records. It activates automatically when DSH provides `mcpManager`.
+
+## Install
+
+```bash
+# 1) Install into your profile
+dsh plugin --profile web add dsh-custom-css
+
+# 2) Make it load: add the package name to profiles/web/package.json → dsh.profile.bundles
+#    "dsh": { "profile": { "bundles": [ ..., "dsh-custom-css" ] } }
+
+# 3) Restart the DSH GUI process (reopening a session is not enough)
+```
+
+Both steps matter: installing without listing it in `bundles` makes nothing appear; listing it without installing makes startup fail. On a fresh install with no stylesheets yet, the **PRTS Terminal** theme is created and activated as the default sheet; existing `custom.css` files and legacy browser storage are left untouched.
+
+Then open **Settings → General**, scroll below **Appearance**, and look for **Custom CSS**.
+
+## Themes
+
+| Theme | Mood | Best for |
+| --- | --- | --- |
+| **PRTS Terminal** (`prts-terminal.css`, default on fresh installs) | Arknights-inspired terminal / archive-paper light and dark palettes, full token coverage | A crisp, technical, instantly recognizable UI |
+| **Acrylic** (`acrylic.css`) | Drifting gradient wallpaper, translucent glass panels, soft depth | An airy, atmospheric desktop feel |
+| **Aurora Nexus** (`aurora-nexus.css`) | Editorial typography, prismatic glass, restrained motion | A calm, refined light/dark theme |
+
+All three ship with the repository and the npm package. See [`examples/README.md`](./examples/README.en.md) for details (Chinese guide: [`examples/README.md`](./examples/README.md)).
+
+## Documentation
+
+The full documentation is currently written in Chinese — start with [`docs/index.md`](./docs/index.md). Handy entry points:
+
+- [Installation](./docs/install.md) · [Getting started](./docs/getting-started.md) · [Known issues](./docs/known-issues.md)
+- [Editor](./docs/editor.md) · [Element picker](./docs/picker.md) · [Rule panel](./docs/rule-panel.md)
+- [Wallpaper](./docs/wallpaper.md) · [Authoring API](./docs/authoring-api.md) · [i18n](./docs/i18n.md)
+- [Compatibility](./docs/compat.md) · [Host API](./docs/api-host.md) · [Development](./docs/development.md)
+
+## Compatibility & license
+
+- **DSH**: verified on DSH 0.4.0-rc.1 in a real instance; the compatibility contract has been asserted across 63 DSH releases (see the Chinese README compatibility section for the matrix).
+- **Runtime**: Node.js ≥ 20, pnpm ≥ 10. No build step — `lib/*.js` is the product.
+- **License**: MIT.
+
+Changes are listed in [`CHANGELOG.md`](./CHANGELOG.md).

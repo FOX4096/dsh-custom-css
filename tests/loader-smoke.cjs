@@ -1756,6 +1756,32 @@ async function main() {
   assert.strictEqual(seeded.name, 'custom.css');
   assert.strictEqual(seeded.css, '.seed{color:green}', 'the previous browser-local sheet is migrated into the file');
 
+  // Fresh install (no sheets, no legacy localStorage): the shipped PRTS terminal theme
+  // becomes the first active sheet instead of an empty custom.css.
+  let seededDefault = null;
+  let defaultListCalls = 0;
+  await boot({
+    fetchImpl: async (url, init) => {
+      if (url.endsWith('/list')) {
+        defaultListCalls += 1;
+        return jsonResponse(defaultListCalls === 1
+          ? { ok: true, dir: '/tmp/custom-css', files: [], active: null }
+          : { ok: true, dir: '/tmp/custom-css', files: [{ name: 'prts-terminal.css', bytes: 17, mtime: 2 }], active: 'prts-terminal.css' });
+      }
+      if (url.endsWith('/default-theme')) return jsonResponse({ ok: true, name: 'prts-terminal.css', css: '.prts{color:cyan}' });
+      if (url.endsWith('/create')) {
+        seededDefault = JSON.parse(init.body);
+        return jsonResponse({ ok: true, name: seededDefault.name, bytes: 17 });
+      }
+      if (url.includes('/read')) return jsonResponse({ ok: true, name: 'prts-terminal.css', css: '.prts{color:cyan}' });
+      if (url.includes('/about')) return jsonResponse({ ok: true, version: '9.9.9', dsh: null, dshCommit: null });
+      throw new Error('unexpected request: ' + url);
+    },
+  });
+  assert.ok(seededDefault, 'a fresh install creates its default theme sheet');
+  assert.strictEqual(seededDefault.name, 'prts-terminal.css', 'the shipped PRTS terminal theme is the default sheet');
+  assert.strictEqual(seededDefault.css, '.prts{color:cyan}', 'with the theme CSS returned by /default-theme');
+
   // --- 4. validation reports a value the engine refuses ---------------------
   const validated = await boot({
     supports: (property, value) => !(property === 'color' && value === 'notacolor'),

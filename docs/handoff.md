@@ -31,6 +31,8 @@
 ## 2. 这个仓库的形状
 
 - `lib/index.js`：host 侧（文件 API、设置 schema、注入、可选 MCP 注册）。
+- 默认 PRTS 主题：`GET /dsh-custom-css/default-theme`（同样走请求围栏）返回包内 `examples/prts-terminal.css`；`bootstrap()` 在 `files.length === 0` 且无 legacy localStorage 时创建并激活 `prts-terminal.css`；有 legacy 时仍迁移到 `custom.css`；接口失败回退旧的空 `custom.css` 行为。
+- 国际化：`locale/zh.json` / `locale/en.json` 提供插件管理页标题与描述；`dshCss.help()` 全部走 `t("api.help.*")`；`README.en.md` / `examples/README.en.md` 为英文落地页，`README.md` 顶部有语言切换。
 - `lib/mcp-server.js`：零依赖 stdio MCP 服务（9 个工具，列出/读写/切换样式表与壁纸/设置记录）。
 - `lib/client.js`：全部界面（约 1.25 万行，浏览器侧，**没有构建**，`ROW_CSS` 是拼起来的样式数组）。
 - 插件详情页「设置」里的二级分页：`plugins.detail.section` 只注册一个 `custom-css-tabs`（order 20）→ `CustomCssTabsSection`，内部用 `ui.tabs` 切换「自定义壁纸 / 壁纸设置 / 官方组件预览」三页（默认壁纸；真 tablist/tab、方向键可达、无外框、选中实底 accent）。不再注册 `plugins.tab`、`custom-css-wallpaper`、`custom-css-wallpaper-settings`。三个 pane 懒挂载后保留在 DOM，非当前页用 `hidden` 隐藏，切换不会丢壁纸 URL 草稿、提示、设置页状态或画廊搜索词。画廊 `OfficialPreviewGallery`（21 个样本）顶部有 sticky 工具条：搜索框、6 个分组跳转和命中计数，搜索无结果时显示空态；不 import 官方 React 模块，只用官方 CSS Module 类名 + DOM/ARIA 结构，类名前缀从 CSSOM 后缀解析、回退 DSH 0.4.0-rc.1 表。

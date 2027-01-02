@@ -1,5 +1,6 @@
 # dsh-custom-css
 
+[English](./README.en.md) | **中文**
 
 <!-- Hero：徽章与色彩取自图标渐变的四个停靠点（绿 #257b56 / 青 #257083 / 蓝 #3156af / 紫 #6048bb）。
      图标走 jsDelivr 镜像而不是仓库内相对路径 —— 本机网络把 raw.githubusercontent.com
@@ -17,7 +18,8 @@
      细节都在 docs/ 下，见「文档」那一节。往这里加长内容之前先想想该不该进 docs/。 -->
 <div align="center">
   <img src="https://cdn.jsdelivr.net/gh/FOX4096/dsh-custom-css@main/assets/icon.svg" width="88" height="88" alt="dsh-custom-css 图标：深色渐变圆角方块 + 白色花括号与三条声明行"><br /><br />
-  <b style="font-size: 1.15em;">设置行里的 CSS 编辑器：写完即生效，样式表就是磁盘上的 .css 文件</b><br /><br />
+  <b style="font-size: 1.15em;">别重启、别构建：在 DSH 设置里写 CSS，整个界面立刻换装。</b><br />
+  <b>实时 CSS 编辑器 · 零代码壁纸 · 官方组件预览 · 三套精选主题 · 可选 MCP</b><br /><br />
   <a href="https://github.com/FOX4096/dsh-custom-css/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/FOX4096/dsh-custom-css/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/FOX4096/dsh-custom-css/releases"><img alt="release" src="https://img.shields.io/github/v/release/FOX4096/dsh-custom-css?label=release&amp;color=3156af"></a>
   <a href="https://www.npmjs.com/package/dsh-custom-css"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-custom-css?color=3156af"></a>
@@ -28,26 +30,21 @@
   <a href="https://dshfind.com/zh/plugins/FOX4096/dsh-custom-css"><img alt="收录于 dshfind" src="https://dshfind.com/api/badge/FOX4096/dsh-custom-css?lang=zh"></a><br /><br />
   <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img alt="支持的 DSH 版本：0.0.1-rc.1 ~ 0.4.1-alpha.2（接口契约断言，63 个版本）；其中 0.1.2-rc.1 与 0.1.5-rc.1 与 0.2.0-rc.2 与 0.4.0-rc.1 已真机验证" src="https://img.shields.io/badge/DSH-0.0.1--rc.1_0.4.1--alpha.2_%28asserted%29-4d6bfe"></a><br /><br />
   <img alt="即时生效" src="https://img.shields.io/badge/-即时生效-257b56"> <img alt="DevTools 编辑器" src="https://img.shields.io/badge/-DevTools_编辑器-257083"> <img alt="键入补全" src="https://img.shields.io/badge/-键入补全-3156af"> <img alt="规则面板" src="https://img.shields.io/badge/-规则面板-6048bb"> <img alt="格式校验" src="https://img.shields.io/badge/-格式校验-257b56"> <img alt="声明模板" src="https://img.shields.io/badge/-声明模板-257083"> <img alt="元素拾取器" src="https://img.shields.io/badge/-元素拾取器-3156af"> <img alt="多文件管理" src="https://img.shields.io/badge/-多文件管理-6048bb"> <img alt="明暗自适应" src="https://img.shields.io/badge/-明暗自适应-257b56"> <img alt="属性字典" src="https://img.shields.io/badge/-属性字典-257083"> <img alt="历史版本" src="https://img.shields.io/badge/-历史版本-3156af"> <img alt="查找替换" src="https://img.shields.io/badge/-查找替换-6048bb"> <img alt="撤销重做" src="https://img.shields.io/badge/-撤销重做-257b56"> <img alt="规则大纲" src="https://img.shields.io/badge/-规则大纲-257083"> <img alt="自定义壁纸" src="https://img.shields.io/badge/-自定义壁纸-6048bb"> <img alt="实时预览" src="https://img.shields.io/badge/-实时预览-257083"> <img alt="令牌管理" src="https://img.shields.io/badge/-令牌管理-3156af"> <img alt="效果预设" src="https://img.shields.io/badge/-效果预设-6048bb"><br /><br />
-  <b>拾取元素 · 查找 · 文件下拉 · 更多操作</b>，把 <code>~/.dsh/custom-css/</code> 下的样式表注入界面 ——<br />
-  编辑器照 DevTools 的 Styles 标签页做：行号 gutter、语法高亮、键入补全、规则面板、格式校验、撤销重做、查找替换；<br />
-  拾取器在界面里点选一个元素，直接给出跨版本尽量稳的选择器，并把它实际生效的令牌写成声明；<br />
-  <b>壁纸</b>不用写 CSS：选一张本机图片即可，界面透明与明暗都由它自己调（插件详情页里那一节）。<br />
-  <b>官方组件预览</b>：插件详情页「设置」里做成二级分页（自定义壁纸 / 壁纸设置 / 官方组件预览），画廊按当前皮肤直接看 Button / Input / Switch / Tag / Tooltip / 工具卡等官方组件，带搜索与分组跳转（不发起真实会话）。<br />
-  <b>编辑器 / MCP</b>：设置→通用里的 CSS 编辑器可「放大编辑」（约 72vh，Esc 收起）；可选 MCP 服务器 `custom-css` 提供 9 个工具，让 Agent 直接列/读/写/启用样式表以及读写壁纸/设置记录（需 DSH 提供 mcpManager，无该服务时自动跳过）。
+  <b>写一行，变一片</b>：样式表就是 <code>~/.dsh/custom-css/</code> 下的普通 <code>.css</code> 文件，保存即生效，重启和构建统统不需要。<br />
+  <b>DevTools 级编辑器</b>：行号、语法高亮、键入补全、规则面板、属性字典、格式校验、查找替换、撤销重做、历史版本，全在「设置 → 通用」里；还能一键放大编辑。<br />
+  <b>不会写 CSS 也能换肤</b>：选一张本机图片当壁纸，界面透明、明暗、轮播、模糊、角落时钟自己调。<br />
+  <b>官方组件预览</b>：21 个官方组件静态样本（Button / Input / Switch / Tag / Tooltip / 工具卡 / Markdown / JsonTree），带搜索和分组跳转，一眼核对当前皮肤。<br />
+  <b>三套精选主题</b>：PRTS 终端（新装默认启动）、Acrylic 亚克力、Aurora Nexus —— 开箱即用，切换即换肤。<br />
+  <b>AI 也能帮你调</b>：可选 MCP 服务器 <code>custom-css</code> 提供 9 个工具，Agent 可直接读写样式表、壁纸与设置；DSH 提供 mcpManager 时自动启用。
 </div>
 
-DSH Web GUI 扩展：在 **设置 → 通用** 的「外观」下方增加一行 **自定义 CSS** —— 样式表以普通 `.css` 文件保存在宿主磁盘上，写进去即时应用到整个界面。
+**dsh-custom-css** 是 DSH Web GUI 的「界面改造工作台」：在 **设置 → 通用** 里写 CSS、换壁纸、挑主题、预览官方组件 —— 所有样式都是宿主磁盘上的真实 `.css` 文件，保存即生效。
 
 - npm：[`dsh-custom-css`](https://www.npmjs.com/package/dsh-custom-css)（2026-09-13 首发，当前版本见上方徽章）
 - 收录：[dshfind 插件超市 → 皮肤主题](https://dshfind.com/zh/plugins/FOX4096/dsh-custom-css)（徽章与展示卡由 dshfind 提供，`/api/badge` 与 `/api/card`）
 - 兼容：DSH `0.1.2-rc.1` ~ `0.4.0-rc.1` 已真机验证；接口契约断言覆盖 `0.0.1-rc.1` ~ `0.4.1-alpha.2`（共 63 个版本）；`npm run compat` 可复跑（见「兼容性」）
 - 许可：MIT
 - 形态：DSH profile 插件（host 半 + 浏览器半），无构建步骤，`lib/*.js` 即产物
-
-> **版本时效说明（2026-11-27）**：下面「兼容性」里的**真机验证**行只到 DSH `0.2.0-rc.2`；
-> 本机开发环境现在装的是 **DSH 0.2.2-rc.5**（`%APPDATA%\npm\node_modules\@deepseek-ai\dsh\package.json` 实测），
-> 两者之间**没有重新做过逐项真机验收**。所以在 0.2.2 上安装时，请把「真机验证」当成**旧版本结论**；
-> 接口契约断言（覆盖到 0.2.2-alpha.2）仍然有效，但它只证明槽位与 inject id 还在，不证明界面在这个版本上看着对。
 
 <details>
 <summary>dshfind 展示卡（440×200）</summary>
@@ -74,6 +71,8 @@ dsh plugin --profile web add dsh-custom-css
 
 **两步缺一不可**：只装不列进 `bundles` → 那一行不出现且没有报错；只写 `bundles` 不装 → 启动直接失败。
 
+首次启动（`custom-css` 目录里还没有样式表）会自动装上 **PRTS 终端** 主题并设为当前表；已有 `custom.css` 或历史浏览器缓存不会被动到。
+
 装完打开 **设置 → 通用**，滚到「外观」下方的 **自定义 CSS**，写：
 
 ```css
@@ -87,6 +86,16 @@ dsh plugin --profile web add dsh-custom-css
 
 - 换 GitHub 源、本机 `link:` 开发安装、卸载、换版本 → [安装](./docs/install.md)
 - **装错了**：每个症状对应哪一步漏了 → [安装 · 装错了](./docs/install.md#装错了症状与原因)
+
+## 三套精选主题，开箱即用
+
+| 主题 | 气质 | 适合谁 |
+| --- | --- | --- |
+| **PRTS 终端**（`prts-terminal.css`，新装默认） | 方舟 / 终端 / 档案纸双主题，136 个 alias + 23 个 specific 全覆盖 | 想要硬朗、清晰、有辨识度的界面 |
+| **Acrylic 亚克力**（`acrylic.css`） | 渐变壁纸 + 半透明玻璃 + 背景模糊 | 想要通透、有氛围的桌面感 |
+| **Aurora Nexus**（`aurora-nexus.css`） | 编辑排印 + 棱镜玻璃 + 克制动效 | 想要温柔、精致、低干扰的深浅双主题 |
+
+三套都随仓库 / npm 包分发，样式表可在自定义 CSS 文件下拉里直接切换；更多说明见 [`examples/README.md`](./examples/README.md)（[English guide](./examples/README.en.md)）。
 
 ## 文档
 
