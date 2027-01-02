@@ -2,7 +2,7 @@
 
 给接手的人（或下一个会话的自己）：**现状、怎么验、哪些地方别再翻烧饼、还剩什么**。
 
-> 写这份文档时的状态：`package.json` = **0.14.1**（0.14.1 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.1`，publish workflow `53247809859` success；新增详情分页记忆、重置回 PRTS 默认主题、MCP prompts `operate_css` 与 `write_sheet.expectedRev`；0.14.0 已于此前发布，tag `v0.14.0`；main 上另有未发布改动：反馈入口（设置面板「关于 → 链接」新增「反馈 / 提建议」、中英文 README 反馈说明、GitHub「使用反馈」Issue 模板）与门面展示（README 首屏重写、7 张真实截图 + `media/demo.gif`、GitHub About/topics/homepage 更新）与 AI 卡片（设置页「让 AI 帮你调」、host `/ai-prompt`、`/about.mcp`）与命令式 AI 技能（`ctx.skills` 自动注册 `dsh-css-from-web` / `dsh-css-from-image` / `dsh-css-theme`，`skills/` 随包），`loader-smoke` 全绿、
+> 写这份文档时的状态：`package.json` = **0.14.2**（0.14.2 新增界面工作台门面与反馈入口、AI「让 AI 帮你调」设置卡片与 `/ai-prompt`、命令式 AI 技能 `dsh-css-from-web` / `dsh-css-from-image` / `dsh-css-theme`，**待发版**；0.14.1 已于 2027-01-02 发布到 npm 与 GitHub Release，tag `v0.14.1`，publish workflow `53247809859` success；0.14.0 已发布，tag `v0.14.0`），`loader-smoke` 全绿、
 > 八个审计逐个通过。host 半改过，验收前先重启 dsh。
 > 后面几节的提交号是历史锚点，不再随发版更新。
 
