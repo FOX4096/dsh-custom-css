@@ -4,15 +4,33 @@
 
 <div align="center">
   <img src="https://cdn.jsdelivr.net/gh/FOX4096/dsh-custom-css@main/assets/icon.svg" width="88" height="88" alt="dsh-custom-css icon: dark gradient rounded square with white braces and three declaration lines"><br /><br />
-  <b style="font-size: 1.15em;">No restart. No build. Write CSS in DSH settings and watch the whole UI change instantly.</b><br />
-  <b>Live CSS editor · No-code wallpaper studio · Official component gallery · Three curated themes · Optional MCP</b><br /><br />
+  <b style="font-size: 1.15em;">No CSS? Restyle DSH anyway. Know CSS? Go even further.</b><br />
+  <b>One-click themes · No-code wallpaper · Official component gallery · Live CSS editor · Optional MCP for AI edits</b><br /><br />
   <a href="https://github.com/FOX4096/dsh-custom-css/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/FOX4096/dsh-custom-css/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://www.npmjs.com/package/dsh-custom-css"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-custom-css?color=3156af"></a>
   <a href="https://github.com/FOX4096/dsh-custom-css/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/FOX4096/dsh-custom-css?color=3156af"></a>
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
 </div>
 
-**dsh-custom-css** turns DSH Web GUI into a personal interface workshop: edit CSS in **Settings → General**, switch to a beautiful wallpaper, pick a theme, and preview official components — all backed by real `.css` files on your disk, applied the moment you save.
+**dsh-custom-css** turns DSH Web GUI into a personal interface workshop: switch a theme, set a wallpaper without writing CSS, preview official components — and when you want to go deeper, edit CSS in **Settings → General**, backed by real `.css` files on your disk and applied the moment you save.
+
+![Demo: PRTS Terminal → Acrylic → Aurora Nexus → live CSS editor](./media/demo.gif)
+
+### What it looks like
+
+| PRTS Terminal (default on fresh installs · dark) | Acrylic (light) | Aurora Nexus (light) |
+| --- | --- | --- |
+| ![PRTS Terminal theme](./media/screenshots/prts-terminal.png) | ![Acrylic theme](./media/screenshots/acrylic.png) | ![Aurora Nexus theme](./media/screenshots/aurora-nexus.png) |
+
+| Live CSS editor (Settings → General) | Plugin page: wallpaper / wallpaper settings / official component gallery |
+| --- | --- |
+| ![Live CSS editor](./media/screenshots/editor.png) | ![Plugin page](./media/screenshots/plugin-detail.png) |
+
+| Wallpaper settings: rotation / scrim / blur / corner clock | Official component gallery: 21 specimens with search and group jumps |
+| --- | --- |
+| ![Wallpaper settings](./media/screenshots/wallpaper-settings.png) | ![Official component gallery](./media/screenshots/component-gallery.png) |
+
+> Screenshots and the demo come from this repository’s dev instance (isolated `DSH_HOME`, DSH 0.4.0-rc.1 + plugin 0.14.1) — real UI, no compositing.
 
 Tried it? [Tell me how it went](https://github.com/FOX4096/dsh-custom-css/issues/new/choose) — bugs, ideas, or just a sentence about what worked and what didn't.
 
